@@ -233,10 +233,11 @@ function inst(){m.innerHTML=`<div class="set"><h2>Klok gelijkzetten</h2><p class
  <div class="row" style="margin-top:10px">${[[-1000,"−1 s"],[-100,"−0,1"],[100,"+0,1"],[1000,"+1 s"]].map(x=>`<button data-a="off" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
  <p class="row"><span>Verschil met telefoon: <b id="ofs"></b></span><button data-a="off0" style="flex:0 0 auto">Terug op 0</button></p></div>
  <div class="set"><h2>Straftijd per minuut</h2><div class="row"><label>Te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement van je wedstrijd.</p></div>
- <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div>`;showOff()}
+ <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><p class="mut">Rallytijden versie 1.1 (29 december 2026)</p>`;showOff()}
 
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)});
 go(S.items.length>1?"rit":"schema");tick();setInterval(tick,100);wake();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
