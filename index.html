@@ -23,7 +23,7 @@ nav button.on{color:#fff;border-top-color:var(--warn);font-weight:700}
 button{font:inherit;font-weight:600;color:#fff;background:#2a313b;border:1px solid var(--line);border-radius:10px;min-height:48px;padding:0 14px}
 button:active{filter:brightness(1.35)}
 button:disabled{opacity:.35}
-input{font:inherit;font-size:18px;color:#fff;background:#0b0d10;border:1px solid var(--line);border-radius:8px;min-height:46px;padding:0 10px;width:100%}
+input,select{font:inherit;font-size:18px;color:#fff;background:#0b0d10;border:1px solid var(--line);border-radius:8px;min-height:46px;padding:0 10px;width:100%}
 .live{display:flex;flex-direction:column;gap:12px;min-height:100%}
 .panel{flex:1;border-radius:14px;background:var(--card);padding:14px;display:flex;flex-direction:column;justify-content:center;text-align:center;min-height:250px}
 .panel.go{background:var(--go);color:#04160b}.panel.warn{background:var(--warn);color:#1c1400}.panel.bad{background:#b3170d}
@@ -48,11 +48,16 @@ h2{font-size:20px;margin:4px 0 8px}
 .pen{color:var(--bad);font-weight:700}.ok{color:var(--go)}
 .fuel{color:var(--warn)}.rw{display:flex;gap:12px;width:100%;text-align:left;align-items:center;background:var(--card);border-radius:0;border:0;border-left:5px solid #6d7b8d;border-bottom:1px solid var(--line);padding:8px 10px;font-weight:500}
 .rw.kp{border-left-color:var(--warn);font-weight:700}.rw.cur{background:#2d3643}.rw.dn{opacity:.55}.rw time{font-size:20px;font-weight:700;min-width:62px}.rw span{flex:1}.rw i{font-style:normal;color:var(--mut);font-size:15px;font-weight:400}
+.blok{background:var(--card);border-radius:12px;margin-bottom:12px;overflow:hidden}.bk{background:#1c3f94;padding:8px 12px;display:flex;justify-content:space-between;gap:8px}.bk .pen{color:#ffb3ad}.bk .ok{color:#7df0ab}
+.kpn{padding:8px 12px 0;font-weight:700;color:var(--warn)}.vakken{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 10px}.vakken.drie{grid-template-columns:1fr 1fr 1.3fr}
+.vak small{display:block;color:var(--mut);font-size:13px;margin-bottom:3px;white-space:nowrap}.vak b,.vak input{display:block;font-size:18px;font-weight:700;min-height:44px;line-height:42px;padding:0 8px;border:1px solid var(--line);border-radius:6px;font-family:inherit}.vak b{border-style:dashed}.vak.geel b,.vak.geel input{background:#ffe58a;color:#1c1400;border-color:#ffe58a}
+table{width:100%;border-collapse:collapse}th{color:var(--mut);font-size:14px;font-weight:500}td,th{text-align:right;padding:7px 0 7px 8px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left;padding-left:0}
+.side>button:not(.main){min-height:52px}
 .tot{font-size:26px;font-weight:800}
 .danger{color:#ff8a82}
 @media (orientation:landscape) and (max-height:500px){
  header{padding-top:4px;padding-bottom:4px}#clock{font-size:30px}nav button{min-height:42px}
- .live{display:grid;grid-template-columns:3fr 2fr}.panel{min-height:0;height:calc(100dvh - 118px);position:sticky;top:0}.live{align-items:start}.big{font-size:min(15vw,32vh)}.big.lg{font-size:min(12vw,30vh)}.side{align-self:center}
+ .live{display:grid;grid-template-columns:3fr 2fr}.panel{min-height:0;height:calc(100dvh - 118px);position:sticky;top:0}.live{align-items:start}.big{font-size:min(15vw,32vh)}.big.lg{font-size:min(12vw,30vh)}.side{align-self:center}.sub{display:none}.panel .tgt b{font-size:28px}
 }
 .side{display:flex;flex-direction:column;gap:10px}
 </style>
@@ -61,12 +66,12 @@ h2{font-size:20px;margin:4px 0 8px}
 <header><div id="clock">--:--:--</div><div id="gps"></div></header>
 <main id="m"></main>
 <nav>
-<button data-t="rit">Rit</button><button data-t="schema">Schema</button><button data-t="tijden">Tijden</button><button data-t="inst">Klok</button>
+<button data-t="rit">Rit</button><button data-t="schema">Schema</button><button data-t="tijden">Tijden</button><button data-t="inst">Instellen</button>
 </nav>
 <script>
 "use strict";
 const KEY="rallytijden1",DAY=1440;
-const fresh=()=>({off:0,sound:true,late:10,early:60,start:480,n:1,items:[{id:1,type:"tc",name:"TC0",allow:0,len:null,act:null}]});
+const fresh=()=>({naam:"",gap:3,off:0,sound:true,late:10,early:60,start:480,n:1,items:[{id:1,type:"tc",name:"TC0",allow:0,len:null,act:null}]});
 let S=fresh();
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.items))S=Object.assign(fresh(),j)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -82,10 +87,16 @@ function msOf(min){const t=now(),d=new Date(t);d.setHours(0,0,0,0);d.setMinutes(
  if(r-t>432e5)r-=864e5;else if(t-r>432e5)r+=864e5;return r}
 const dur=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600);return (h?h+":"+p2(Math.floor(s/60)%60):Math.floor(s/60))+":"+p2(s%60)};
 const st=ms=>{const t=Math.floor(ms/100);return Math.floor(t/600)+":"+p2(Math.floor(t/10)%60)+","+t%10};
+// uur van de finish = startminuut + proeftijd, tot op een tiende
+const finUur=it=>{const t=mod(it.act*600+Math.floor(it.res/100),DAY*600);return p2(Math.floor(t/36000))+":"+p2(Math.floor(t/600)%60)+":"+p2(Math.floor(t/10)%60)+","+t%10};
 const done=it=>it.type==="tc"?it.act!=null:it.res!=null;
 const cur=()=>S.items.findIndex(i=>!done(i));
 function target(i){if(i===0)return S.start;const p=S.items[i-1];return mod((p.act!=null?p.act:plan(i-1))+S.items[i].allow,DAY)}
-function plan(i){return mod(target(i)+(S.items[i].shift||0),DAY)}
+function plan(i){const it=S.items[i];return it.fix!=null?it.fix:mod(target(i)+(it.shift||0),DAY)}
+const startMs=i=>msOf(plan(i));
+const wacht=it=>it.type==="kp"&&it.fix==null&&it.res==null; // proef nog niet gestart met de knop
+const volg=()=>Math.floor(now()/6e4)*6e4+6e4;
+const wis=it=>{delete it.fix;delete it.dist;delete it.shift};
 const diff=i=>mod(S.items[i].act-plan(i)+720,DAY)-720;
 const pen=i=>{const it=S.items[i];if(it.type!=="tc"||it.act==null)return 0;const d=diff(i);return d>0?d*S.late:it.free?0:-d*S.early};
 
@@ -105,7 +116,7 @@ function gps(on){if(!navigator.geolocation)return;
  if(on&&watch==null){last=null;gpsTxt="gps zoeken";watch=navigator.geolocation.watchPosition(pos=>{
   const c=pos.coords;gpsTxt="gps ±"+Math.round(c.accuracy)+" m";if(c.accuracy>35)return;
   const i=cur(),it=S.items[i],q={a:c.latitude,o:c.longitude,t:pos.timestamp};
-  if(!it||it.type!=="kp"||now()<msOf(plan(i))){last=q;return}
+  if(!it||it.type!=="kp"||wacht(it)||now()<startMs(i)){last=q;return}
   if(!last){last=q;return}
   const R=6371000,r=Math.PI/180,x=(q.o-last.o)*r*Math.cos((q.a+last.a)/2*r),y=(q.a-last.a)*r,d=Math.hypot(x,y)*R,v=d/Math.max(.2,(q.t-last.t)/1000);
   if(v>90){last=q;return}
@@ -131,81 +142,102 @@ function tick(){
  const t=now(),d=new Date(t);$("#clock").textContent=p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds());
  const i=cur(),it=S.items[i];gps(!!it&&it.type==="kp"&&it.len>0);$("#gps").textContent=gpsTxt;
  let cls="",big="",msg="",running=false;
- if(it){const T=msOf(plan(i)),s=(T-t)/1000;
+ if(it){const T=it.type==="kp"?startMs(i):msOf(plan(i)),s=(T-t)/1000;
   if(it.type==="tc"){
    if(s>0){const c=Math.ceil(s);big=dur(c);cls=it.free?"go":s<=60?"warn":"";msg=it.free?"Vroeger inklokken mag":s<=60?"Bijna: nog niet inklokken":"tot je minuut begint";if(c===60||c===10)beep(i+"t"+c,700,.25)}
    else if(s>-60){big=dur(Math.ceil(60+s));cls="go";msg="NU INKLOKKEN";beep(i+"t0",1100,.7)}
    else{big="+"+dur(-s);const n=Math.floor(-s/60);cls="bad";msg=n+" min te laat, straf "+dur(n*S.late)}
+  }else if(wacht(it)){big=s>0?dur(Math.ceil(s)):"+"+dur(-s);cls="";msg=s>0?"tot de voorziene start":"later dan voorzien";
   }else{
    if(s>0){const c=Math.ceil(s);big=dur(c);cls=c<=10?"warn":"";msg="tot de start";if(c<=5||c===10||c===30)beep(i+"k"+plan(i)+c,700,.15)}
    else{running=true;big=st(-s*1000);if(s>-1)beep(i+"k"+plan(i)+"0",1200,.8);
     if(it.len>0){const g=(it.dist||0)/1000;msg=g.toFixed(2).replace(".",",")+" km, nog "+Math.max(0,it.len-g).toFixed(2).replace(".",",")+" km"}}
   }}
  if(tab!=="rit")return;
+ const fi=(i<0?S.items.length:i)-1,fk=S.items[fi];
+ if(S.toon&&fk&&fk.id===S.toon&&fk.res!=null){
+  const ns="fin"+fk.id+"/"+fk.res+"/"+i;
+  if(ns!==sig){sig=ns;const tot=S.items.reduce((a,x)=>a+(x.res!=null?Math.floor(x.res/100)*100:0),0);
+   m.innerHTML=`<div class="live"><div class="panel go"><div class="nm">Finish ${esc(fk.name)}</div><div class="tgt sub">Tijd van de proef</div><div class="big ${st(fk.res).length>6?"lg":""}">${st(fk.res)}</div><div class="tgt" style="padding-top:8px">Finish om <b>${finUur(fk)}</b></div><div class="msg">Start om ${hm(fk.act)}:00</div></div>
+   <div class="side">${it?`<div class="info" style="text-align:center">${esc(it.name)} om<div style="font-size:34px;font-weight:800;line-height:1.2">${hm(plan(i))}</div><span id="nog"></span></div>`:""}
+   <button class="main" data-a="door">${it?"Verder naar "+esc(it.name.split(" ")[0]):"Verder"}</button>
+   <div class="info">Alle KP's samen: <b>${st(tot)}</b></div><button data-a="undo">Herstel: nog niet gefinisht</button></div></div>`}
+  const n=$("#nog");if(n){const q=(msOf(plan(i))-t)/1000;n.textContent=q>0?"nog "+dur(Math.ceil(q)):q>-60?"nu inklokken":Math.floor(-q/60)+" min te laat"}
+  return}
  const early=it&&it.type==="tc"&&!it.free&&msOf(plan(i))>t;
  if(armed&&(!early||Date.now()>armed))armed=0;
- const ns=[i,running,armed>0,early,it?plan(i):"",i>0?S.items[i-1].act+"/"+S.items[i-1].res:""].join();
+ const ns=[i,running,armed>0,it&&wacht(it),it?plan(i)+"/"+(it.fix!=null):"",i>0?S.items[i-1].act+"/"+S.items[i-1].res:""].join();
  if(ns!==sig){sig=ns;
   if(!it)m.innerHTML=`<div class="live"><div class="panel"><div class="nm">Alles afgewerkt</div><div class="msg">Je totaal staat bij Tijden.</div></div><div class="side">${prevBox(i<0?S.items.length:i)}</div></div>`;
   else{const nx=S.items[i+1];
    m.innerHTML=`<div class="live"><div class="panel" id="pan"><div class="nm">${esc(it.name)}</div>
-   <div class="tgt">${it.type==="tc"?"Inklokken om":"Start om"} <b>${hm(plan(i))}</b></div>${it.shift?`<div class="msg">aangepast met ${it.shift>0?"+":"−"}${Math.abs(it.shift)} min</div>`:""}<div class="big" id="big"></div><div class="msg" id="msg"></div></div>
-   <div class="side">${it.type==="tc"?`<button class="main" data-a="in">${armed?"TE VROEG! Tik nog eens":"INGEKLOKT"}</button><div class="row"><button data-a="km">Doeltijd −1 min</button><button data-a="kp">Doeltijd +1 min</button></div>`:
-    `<button class="main" data-a="fin" ${running?"":"disabled"}>FINISH</button><div class="row"><button data-a="km">Start −1 min</button><button data-a="kp">Start +1 min</button></div>`}
-   ${legs(it)}${nx?`<div class="info">Daarna: ${esc(nx.name)} om <b>${hm(plan(i+1))}</b>${nx.type==="kp"&&nx.len?", "+kms(nx.len):""}${nx.type==="tc"&&it.type==="kp"&&nx.km?", "+kms(nx.km)+" vanaf "+esc((S.items[i-1]||{name:"de TC"}).name):""}${nx.note?`<br><b class="fuel">⛽ ${esc(nx.note)}</b>`:""}</div>`:S.items.length===1?'<div class="info">Vul eerst je tijdcontroles en proeven in bij Schema.</div>':""}
+   <div class="tgt">${wacht(it)?"Start voorzien om":it.type==="tc"?(it.rg?"Vertrek om":"Inklokken om"):running?"Gestart om":"Start om"} <b>${hm(plan(i))}</b></div>${it.shift?`<div class="msg">aangepast met ${it.shift>0?"+":"−"}${Math.abs(it.shift)} min</div>`:""}<div class="big" id="big"></div><div class="msg" id="msg"></div></div>
+   <div class="side">${it.type==="tc"?`<button class="main" data-a="in">${armed?"TE VROEG! Tik nog eens":"INGEKLOKT"}</button>${it.rg?`<div class="info"><label>Vertrektijd van de organisatie<div class="row"><input type="time" id="nt" value="${hm(plan(i))}"><button data-a="zet">Instellen</button></div></label></div>`:""}`:wacht(it)?`<button class="main" data-a="nu">START om <span id="vm"></span></button><div class="mut" style="text-align:center">Tik in de minuut voor je start. De chrono begint op de volgende volle minuut.</div>`:
+    `<button class="main" data-a="fin" ${running?"":"disabled"}>FINISH</button><div class="row"><button data-a="km">Start −1 min</button><button data-a="kp">Start +1 min</button></div><button data-a="wacht">Start annuleren</button>`}
+   ${legs(it)}${nx?`<div class="info">Daarna: ${esc(nx.name)} ${wacht(it)?`<b>${hd(nx.allow)}</b> na de start`:`om <b>${hm(plan(i+1))}</b>`}${nx.type==="kp"&&nx.len?", "+kms(nx.len):""}${nx.type==="tc"&&it.type==="kp"&&nx.km?", "+kms(nx.km)+" vanaf "+esc((S.items[i-1]||{name:"de TC"}).name):""}${nx.note?`<br><b class="fuel">⛽ ${esc(nx.note)}</b>`:""}</div>`:S.items.length===1?'<div class="info">Vul eerst je tijdcontroles en proeven in bij Schema.</div>':""}
    ${prevBox(i)}</div></div>`}}
- if(it){$("#pan").className="panel "+cls;$("#big").textContent=big;$("#big").className="big"+(big.length>6?" lg":"");$("#msg").textContent=msg}
+ if(it){$("#pan").className="panel "+cls;$("#big").textContent=big;$("#big").className="big"+(big.length>6?" lg":"");$("#msg").textContent=msg;const v=$("#vm");if(v)v.textContent=hm(minOf(volg()))}
 }
 m.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=cur(),it=S.items[i],p=S.items[(i<0?S.items.length:i)-1];
  if(tab==="rit"){
   if(a==="in"){if(!it.free&&msOf(plan(i))>now()&&!armed)armed=Date.now()+4000;else{armed=0;it.act=minOf(now())}}
-  if(a==="fin"){it.act=plan(i);it.res=Math.max(0,now()-msOf(it.act))}
-  if(a==="km"||a==="kp")it.shift=(it.shift||0)+(a==="kp"?1:-1);
+  if(a==="fin"){it.act=plan(i);it.res=Math.max(0,now()-startMs(i));S.toon=it.id}
+  if(a==="door")S.toon=0;
+  if(a==="km"||a==="kp"){const v=a==="kp"?1:-1;if(it.fix!=null)it.fix=mod(it.fix+v,DAY);else it.shift=(it.shift||0)+v}
+  if(a==="wacht"){if(now()-startMs(i)>0&&!confirm("De chrono loopt al. Start annuleren?"))return;wis(it)}
+  if(a==="zet"){const q=$("#nt").value.split(":");if(q.length<2)return;it.fix=+q[0]*60+ +q[1]}
+  if(a==="nu"){it.fix=minOf(volg());delete it.dist}
   if(a==="pm"||a==="pp")p.act=mod(p.act+(a==="pp"?1:-1),DAY);
-  if(a==="undo"){if(p.type==="tc"&&!confirm(p.name+" opnieuw openzetten?"))return;p.act=null;delete p.res}
+  if(a==="undo"){if(p.type==="tc"&&!confirm(p.name+" opnieuw openzetten?"))return;p.act=null;delete p.res;if(it&&p.type==="tc")wis(it)}
   save();tick();return}
  const k=+b.dataset.i;
  if(a==="up"||a==="dn"){const j=k+(a==="up"?-1:1);[S.items[k],S.items[j]]=[S.items[j],S.items[k]];open=j;const y=m.scrollTop;schema();m.scrollTop=y}
  if(a==="del"&&confirm(S.items[k].name+" verwijderen?")){S.items.splice(k,1);open=-1;const y=m.scrollTop;schema();m.scrollTop=y}
- if(a==="addtc"||a==="addset"){const nt=S.items.filter(x=>x.type==="tc").length,nk=S.items.filter(x=>x.type==="kp").length+1;
-  S.items.push({id:++S.n,type:"tc",name:"TC"+nt,allow:0,len:null,act:null});
-  if(a==="addset")S.items.push({id:++S.n,type:"kp",name:"SS"+nk,allow:3,len:null,act:null});
-  open=S.items.length-1;schema();m.scrollTop=m.scrollHeight}
+ if(a==="addtc"||a==="addss")voegToe(a==="addtc"?"tc":"kp",S.items.length);
+ if(a==="intc"||a==="inss")voegToe(a==="intc"?"tc":"kp",k+1);
+ if(a==="rg"){S.items[k].rg=!S.items[k].rg;const y=m.scrollTop;schema();m.scrollTop=y}
+ if(a==="addrg"){voegToe("tc",S.items.length);S.items[S.items.length-1].rg=true;S.items[S.items.length-1].name+=" Regroup uit";schema();m.scrollTop=m.scrollHeight}
+ if(a==="kop"||a==="kopno"){kop=a==="kop";const y=m.scrollTop;schema();m.scrollTop=kop?m.scrollHeight:y}
+ if(a==="kopja"){const v=+$("#kv").value,t=+$("#kt").value;if(t<v){alert("Het laatste punt moet na het eerste komen.");return}
+  const q=S.items.length;kopieer(v,t);kop=false;open=-1;schema();m.querySelectorAll(".rw")[q].scrollIntoView({block:"start"})}
  if(a==="open"){open=open===k?-1:k;const y=m.scrollTop;schema();m.scrollTop=y}
  if(a==="free"){S.items[k].free=!S.items[k].free;const y=m.scrollTop;schema();m.scrollTop=y}
- if(a==="ebr"){ebr();open=-1;schema()}
- if(a==="reset"&&confirm("Alle inkloktijden en proeftijden wissen? Het schema blijft.")){S.items.forEach(x=>{x.act=null;delete x.res;delete x.dist;delete x.shift});go("rit")}
- if(a==="wipe"&&confirm("Schema en tijden volledig wissen?")){const o=S;S=fresh();S.off=o.off;S.sound=o.sound;S.late=o.late;S.early=o.early;open=-1;schema()}
+ if(a==="reset"&&confirm("Alle inkloktijden en proeftijden wissen? Het schema blijft.")){S.items.forEach(x=>{x.act=null;delete x.res;wis(x)});go("rit")}
+ if(a==="wipe"&&confirm("Nieuwe rally beginnen? Het huidige schema en alle tijden worden gewist.")){const o=S;S=fresh();S.off=o.off;S.sound=o.sound;S.late=o.late;S.early=o.early;S.gap=o.gap;open=-1;kop=false;schema()}
  if(a==="off"){S.off+=+b.dataset.v;showOff()}
  if(a==="sync"){const t=now(),r=Math.round(t/60000)*60000;S.off+=r-t;showOff()}
  if(a==="off0"){S.off=0;showOff()}
  if(a==="snd"){S.sound=!S.sound;inst()}
  save()});
 
-let open=-1;
-function schema(){const c=cur(),has=S.items.length>1;
- m.innerHTML=`<div class="set"><div class="row"><label style="margin:0">Jullie tijd aan ${esc(S.items[0].name)}<input type="time" data-f="start" data-i="0" value="${hm(S.start)}"></label></div><p class="mut" style="margin:8px 0 0">Alle volgende tijden schuiven mee. Tik op een regel om die te wijzigen.</p></div>
- ${has?"":'<button class="main" style="width:100%;margin-bottom:12px;font-size:20px" data-a="ebr">East Belgian Rally 2026 laden</button>'}`+
- S.items.map((it,i)=>`<button class="rw ${it.type} ${i===c?"cur":""} ${done(it)?"dn":""}" data-a="open" data-i="${i}"><time id="pl${i}">${hm(it.act!=null?it.act:plan(i))}</time><span>${esc(it.name)}${it.note?`<br><i class="fuel">⛽ ${esc(it.note)}</i>`:""}</span><i>${it.type==="kp"?(it.len?kms(it.len):""):(i?hd(it.allow):"")}</i></button>`+(open!==i?"":
+let open=-1,kop=false;
+function schema(){const c=cur(),N=S.items.length,opts=k=>S.items.map((x,i)=>i?`<option value="${i}" ${i===k?"selected":""}>${esc(x.name)}</option>`:"").join("");
+ m.innerHTML=`<div class="set"><div class="row"><label style="margin:0;flex:2">Naam van de rally<input data-f="naam" value="${esc(S.naam)}"></label><label style="margin:0">Tijd aan ${esc(S.items[0].name)}<input type="time" data-f="start" data-i="0" value="${hm(S.start)}"></label></div><p class="mut" style="margin:8px 0 0">Je eigen starttijd. Alle volgende tijden schuiven mee. Tik op een regel om die te wijzigen.</p></div>
+ `+
+ S.items.map((it,i)=>`<button class="rw ${it.type} ${i===c?"cur":""} ${done(it)?"dn":""}" data-a="open" data-i="${i}"><time id="pl${i}">${hm(it.act!=null?it.act:plan(i))}</time><span><span class="rn">${esc(it.name)}</span>${it.note?`<br><i class="fuel">⛽ ${esc(it.note)}</i>`:""}</span><i>${it.type==="kp"?(it.len?kms(it.len):""):(i?hd(it.allow):"")}</i></button>`+(open!==i?"":
  `<div class="item ${it.type}"><div class="row"><label style="flex:2">Naam<input data-f="name" data-i="${i}" value="${esc(it.name)}"></label>
  ${i?`<label>Uur<input type="number" inputmode="numeric" min="0" data-f="h" data-i="${i}" value="${Math.floor(it.allow/60)}"></label><label>Min<input type="number" inputmode="numeric" min="0" data-f="min" data-i="${i}" value="${it.allow%60}"></label>`:""}</div>
  ${i?`<p class="mut" style="margin:6px 0 0">Toegestane tijd vanaf ${it.type==="tc"&&S.items[i-1].type==="kp"?"de start van ":""}${esc(S.items[i-1].name)}</p>`:""}
- <div class="row">${it.type==="kp"?`<label>Lengte km<input inputmode="decimal" data-f="len" data-i="${i}" value="${it.len?String(it.len).replace(".",","):""}"></label>`:i?`<label>Afstand km<input inputmode="decimal" data-f="km" data-i="${i}" value="${it.km?String(it.km).replace(".",","):""}"></label><label style="flex:2">Tanken<input data-f="note" data-i="${i}" value="${esc(it.note||"")}"></label>`:""}</div>
- ${i?`<div class="row" style="margin-top:10px">${it.type==="tc"?`<button data-a="free" data-i="${i}">Vroeger mag: ${it.free?"ja":"nee"}</button>`:""}<div class="tools" style="justify-content:flex-end"><button data-a="up" data-i="${i}" aria-label="Omhoog" ${i<2||done(it)||done(S.items[i-1])?"disabled":""}>↑</button><button data-a="dn" data-i="${i}" aria-label="Omlaag" ${i===S.items.length-1||done(it)?"disabled":""}>↓</button><button class="danger" data-a="del" data-i="${i}" aria-label="Verwijderen" ${done(it)?"disabled":""}>✕</button></div></div>`:""}</div>`)).join("")+
- `<div class="row" style="margin-top:12px"><button data-a="addset">+ TC en proef</button><button data-a="addtc">+ Alleen TC</button></div>
- <div class="row" style="margin-top:10px"><button data-a="reset">Tijden wissen</button><button class="danger" data-a="wipe">Alles wissen</button></div>`}
-/* East Belgian Rally 26/09/2026, voorlopige timing versie 3 (16-08-2026) */
-function ebr(){const L=[],tc=(name,allow,km,note,free)=>L.push({type:"tc",name,allow,km:km||null,note:note||"",free:!!free}),ss=(name,len)=>L.push({type:"kp",name,allow:3,len});
- tc("TC0 Podium",0);tc("TC1 Büllingen",25,16.95);
- const loop=(r,last)=>{const q=(r-1)*4;
-  ss(`SS${q+1} Büllingen ${r}`,14.04);tc(`TC${q+2} Bütgenbach`,35,26.76);ss(`SS${q+2} Bütgenbach ${r}`,6.3);
-  tc(`TC${q+3} St-Vith`,55,41.62,`Tanken op 30,56 km, daarna ${last?"65,78 km tot TC12D":"59,25 km tot volgende"}`);ss(`SS${q+3} St-Vith ${r}`,12.04);
-  tc(`TC${q+3}A Waiting zone`,32,25.37);tc(`TC${q+4} Burg-Reuland`,3,.78);ss(`SS${q+4} Burg-Reuland ${r}`,13.67);
-  tc(`TC${q+4}A Regroup ${r} IN`,last?30:35,21.38,last?"":"Tanken op 20,11 km, daarna 80,08 km tot volgende");tc(`TC${q+4}B Regroup ${r} OUT`,last?10:30);
-  if(!last){const l=r===1?"A":"B";tc(`TC${q+4}C Service ${l} IN`,5,1.84);tc(`TC${q+4}D Podium, service ${l} OUT`,35,1.54);tc(`TC${q+4}E Media OUT`,10,.12);tc(`TC${q+5} Büllingen`,25,16.83)}};
- loop(1);loop(2);loop(3,true);tc("TC12C Podium",10,3.38,"",true);tc("TC12D Parc fermé",15,1.88,"",true);
- S.items=L.map((x,k)=>Object.assign({id:k+1,len:null,act:null},x));S.n=L.length;S.start=500}
+ <div class="row">${it.type==="kp"?`<label>Lengte km<input inputmode="decimal" data-f="len" data-i="${i}" value="${it.len?String(it.len).replace(".",","):""}"></label>`:i?`<label>Afstand km<input inputmode="decimal" data-f="km" data-i="${i}" value="${it.km?String(it.km).replace(".",","):""}"></label><label style="flex:2">Tanken (notitie)<input data-f="note" data-i="${i}" value="${esc(it.note||"")}"></label>`:""}</div>
+ ${i?`<div class="row" style="margin-top:10px">${it.type==="tc"?`<button data-a="free" data-i="${i}">Vroeger mag: ${it.free?"ja":"nee"}</button><button data-a="rg" data-i="${i}">Regroup: ${it.rg?"ja":"nee"}</button>`:""}</div><div class="row" style="margin-top:10px"><div class="tools" style="justify-content:flex-end"><button data-a="up" data-i="${i}" aria-label="Omhoog" ${i<2||done(it)||done(S.items[i-1])?"disabled":""}>↑</button><button data-a="dn" data-i="${i}" aria-label="Omlaag" ${i===S.items.length-1||done(it)?"disabled":""}>↓</button><button class="danger" data-a="del" data-i="${i}" aria-label="Verwijderen" ${done(it)?"disabled":""}>✕</button></div></div>${i<N-1&&!done(S.items[i+1])?`<div class="row" style="margin-top:10px"><button data-a="intc" data-i="${i}">TC hieronder</button><button data-a="inss" data-i="${i}">KP hieronder</button></div>`:""}`:""}</div>`)).join("")+
+ `<div class="row" style="margin-top:12px"><button data-a="addtc" style="min-height:60px">+ TC</button><button data-a="addss" style="min-height:60px">+ KP</button><button data-a="addrg" style="min-height:60px">+ Regroup</button></div>
+ <p class="mut" id="som">${som()}</p>
+ ${N>2?(kop?`<div class="set"><h2>Stuk kopiëren</h2><p class="mut">Voor een lus die je nog eens rijdt. De kopie komt achteraan, met nieuwe nummers.</p><div class="row"><label>Van<select id="kv">${opts(1)}</select></label><label>Tot en met<select id="kt">${opts(N-1)}</select></label></div><div class="row" style="margin-top:10px"><button data-a="kopno">Annuleren</button><button data-a="kopja">Kopiëren</button></div></div>`:'<button data-a="kop" style="width:100%">Stuk kopiëren (volgende lus)</button>'):""}
+ <div class="row" style="margin-top:10px"><button data-a="reset">Tijden wissen</button><button class="danger" data-a="wipe">Nieuwe rally</button></div>`}
+/* automatische namen: TC-nummer volgt de volgende proef, extra TC's krijgen een letter */
+function autoNaam(type,at){const k=S.items.slice(0,at).filter(x=>x.type==="kp").length+1;if(type==="kp")return"KP"+k;
+ const has=n=>S.items.some(x=>x.name.split(" ")[0]===n);let n="TC"+k;if(has(n)){const c=[..."ABCDEFGHIJ"].find(l=>!has(n+l));n+=c||""}return n}
+function voegToe(type,at){S.items.splice(at,0,{id:++S.n,type,name:autoNaam(type,at),allow:type==="kp"?S.gap:0,len:null,km:null,note:"",act:null});
+ open=at;schema();const x=m.querySelector(`[data-f=name][data-i="${at}"]`);if(x){x.value+=" ";x.focus();x.setSelectionRange(99,99);x.closest(".item").scrollIntoView({block:"center"})}}
+function kopieer(v,t){const nk=S.items.filter(x=>x.type==="kp").length-S.items.slice(0,v).filter(x=>x.type==="kp").length;
+ const base=n=>n.replace(/^\S+\s*/,"").replace(/\s*\d+$/,"");
+ S.items.slice(v,t+1).forEach(o=>{let name=o.name.replace(/^(TC|SS|KP)(\d+)/i,(z,p,n)=>p+(+n+nk));
+  if(/\s\d+$/.test(name)&&base(name)){const q=S.items.filter(x=>x.type===o.type&&base(x.name)===base(name)).length+1;name=name.replace(/\d+$/,q)}
+  S.items.push({id:++S.n,type:o.type,name,allow:o.allow,len:o.len,km:o.km||null,note:o.note||"",free:!!o.free,rg:!!o.rg,act:null})})}
+function som(){const n=S.items.length,p=S.items.reduce((a,x)=>a+(x.type==="kp"&&x.len||0),0);return n>1?`Controle met je papieren: ${S.items.filter(x=>x.type==="kp").length} KP's, ${kms(p)}, laatste tijd ${hm(plan(n-1))}`:""}
+m.addEventListener("focusin",e=>{if(e.target.matches("input[type=number],input[inputmode=decimal],input[inputmode=numeric]"))e.target.select()});
 m.addEventListener("change",e=>{const x=e.target,f=x.dataset.f;if(!f)return;const i=+x.dataset.i,it=S.items[i],v=Math.max(0,parseInt(x.value)||0);
+ if(f==="naam")S.naam=x.value.trim();if(f==="gap")S.gap=v;
  if(f==="name")it.name=x.value.trim()||it.name;
  if(f==="start"&&x.value&&!done(it)){const q=x.value.split(":");S.start=+q[0]*60+ +q[1]}
  if(f==="h")it.allow=v*60+it.allow%60;
@@ -213,27 +245,47 @@ m.addEventListener("change",e=>{const x=e.target,f=x.dataset.f;if(!f)return;cons
  if(f==="km")it.km=parseFloat(x.value.replace(",","."))||null;if(f==="note")it.note=x.value.trim();
  if(f==="len")it.len=parseFloat(x.value.replace(",","."))||null;
  if(f==="late")S.late=v;if(f==="early")S.early=v;
- if(f==="rm"||f==="rs"){const a=parseInt(m.querySelector(`[data-f=rm][data-i="${i}"]`).value)||0,b=parseFloat(m.querySelector(`[data-f=rs][data-i="${i}"]`).value.replace(",","."))||0;it.res=Math.max(0,Math.round((a*60+b)*1000))}
+ if(f==="kst"&&x.value){const q=x.value.split(":"),n=+q[0]*60+ +q[1],e=it.res-(mod(n-it.act+720,DAY)-720)*6e4;if(e>0){it.res=e;it.act=n;it.fix=n}else alert("De start moet voor de finish liggen.")}
+ if(f==="kfin"){const c=cijf(x.value).padEnd(7,"0"),h=+c.slice(0,2),mi=+c.slice(2,4),se=+c.slice(4,6);
+  const e=mod((h*3600+mi*60+se)*10+ +c[6]-it.act*600,DAY*600)*100;
+  if(cijf(x.value).length<6||h>23||mi>59||se>59||e>432e5)alert("Geef uur, minuten, seconden en tiende in, bijvoorbeeld 0910002 voor 09:10:00,2.");else it.res=e}
+ if(f==="kres"){const c=cijf(x.value);if(c.length<4||+c.slice(-3,-1)>59)alert("Geef minuten, seconden en tiende in, bijvoorbeeld 7002 voor 7:00,2.");else it.res=(+c.slice(0,-3)*60+ +c.slice(-3,-1))*1000+ +c.slice(-1)*100}
  if(f==="act"&&x.value){const q=x.value.split(":");it.act=+q[0]*60+ +q[1]}
  save();
- if(tab==="schema"){S.items.forEach((y,k)=>{const n=$("#pl"+k);if(n)n.textContent=hm(y.act!=null?y.act:plan(k))});if(f==="min"&&v>59)schema()}
- if(tab==="tijden")tijden()});
+ if(tab==="schema"){S.items.forEach((y,k)=>{const n=$("#pl"+k);if(n){n.textContent=hm(y.act!=null?y.act:plan(k));n.parentNode.querySelector(".rn").textContent=y.name;const e=n.parentNode.lastElementChild;e.textContent=y.type==="kp"?(y.len?kms(y.len):""):(k?hd(y.allow):"")}});const z=$("#som");if(z)z.textContent=som();
+  if(f==="min"&&v>59){m.querySelector(`[data-f=h][data-i="${i}"]`).value=Math.floor(v/60);x.value=v%60}}
+ if(tab==="tijden"){const y=m.scrollTop;tijden();m.scrollTop=y}});
 
+/* tijdenkaart: een blok per stuk van TC naar TC, met de vakjes van de papieren kaart */
+const vak=(l,v,k)=>`<div class="vak ${k||""}"><small>${l}</small>${v}</div>`,tb=v=>`<b>${v||"&nbsp;"}</b>`;
+const cijf=x=>x.replace(/\D/g,"");
+function kaart(){let u="",vorig=null;
+ const inkl=i=>{const it=S.items[i];return it.act!=null?`<input type="time" data-f="act" data-i="${i}" value="${hm(it.act)}">`:tb("")};
+ S.items.forEach((it,i)=>{
+  if(it.type==="kp"){vorig=i;return}
+  const oordeel=it.act==null?"":diff(i)?`<span class="pen">${Math.abs(diff(i))} min ${diff(i)>0?"te laat":"te vroeg"}${pen(i)?", +"+dur(pen(i)):", mag"}</span>`:'<span class="ok">op tijd</span>';
+  if(i===0){u+=`<div class="blok"><div class="bk"><b>${esc(it.name)}</b>${oordeel}</div><div class="vakken">${vak("Voorzien",tb(hm(plan(0))))}${vak("Echte tijd",inkl(0))}</div></div>`;return}
+  const p=S.items[i-1],kp=p.type==="kp"?p:null,van=kp?S.items[i-2]:p;
+  if(!van||(!done(van)&&!done(p)))return;
+  const weet=p.act!=null;
+  u+=`<div class="blok"><div class="bk"><b>${esc(van.name.split(" ")[0])} → ${esc(it.name)}</b>${oordeel}</div>`+
+  (kp?`<div class="kpn">${esc(kp.name)}${kp.len?", "+kms(kp.len):""}</div><div class="vakken">${vak("Voorziene start",tb(hm(mod(target(i-1)+(kp.shift||0),DAY))))}${vak("Echte start",kp.res!=null?`<input type="time" data-f="kst" data-i="${i-1}" value="${hm(kp.act)}">`:tb(kp.fix!=null?hm(kp.fix):""))}${vak("Finish (u m s 1/10)",kp.res!=null?`<input inputmode="numeric" data-f="kfin" data-i="${i-1}" value="${finUur(kp)}">`:tb(""))}${vak("Tijd van de proef",kp.res!=null?`<input inputmode="numeric" data-f="kres" data-i="${i-1}" value="${st(kp.res)}">`:tb(""),"geel")}</div>`:"")+
+  `<div class="vakken drie">${vak("Toegestaan",tb(hd(it.allow)))}${vak("Moet om",tb(weet||it.fix!=null?hm(plan(i)):""),"geel")}${vak("Ingeklokt",inkl(i))}</div></div>`});
+ return `<h2>Tijdenkaart</h2>`+u}
 function tijden(){let a=0,b=0;S.items.forEach((it,i)=>{if(it.res!=null)a+=Math.floor(it.res/100)*100;b+=pen(i)});
  m.innerHTML=`<div class="set"><div class="tot">Totaal ${st(a+b*1000)}</div><div class="mut">Proeven ${st(a)}, straftijd ${dur(b)}</div></div>`+
  (S.items.some(done)?"":'<p class="mut">Nog geen tijden. Ze verschijnen hier na het inklokken en na elke proef.</p>')+
- S.items.map((it,i)=>{if(!done(it))return"";
- if(it.type==="kp"){const t=Math.floor(it.res/100);return `<div class="item kp"><b>${esc(it.name)}</b> <span class="mut">start ${hm(it.act)}</span><div class="row"><label>Minuten<input type="number" inputmode="numeric" data-f="rm" data-i="${i}" value="${Math.floor(t/600)}"></label><label>Seconden<input inputmode="decimal" data-f="rs" data-i="${i}" value="${Math.floor(t/10)%60},${t%10}"></label></div></div>`}
- const d=diff(i);return `<div class="item"><b>${esc(it.name)}</b> ${d?`<span class="pen">${Math.abs(d)} min ${d>0?"te laat":"te vroeg"}${pen(i)?", +"+dur(pen(i)):", mag"}</span>`:'<span class="ok">op tijd</span>'}<div class="row"><label>Moest om<input value="${hm(plan(i))}" disabled></label><label>Ingeklokt om<input type="time" data-f="act" data-i="${i}" value="${hm(it.act)}"></label></div></div>`}).join("")+
- `<p class="mut">Pas hier de tijden aan als er op je controlekaart iets anders staat. De volgende tijden rekenen mee.</p>`}
+ (()=>{let k=0,z=0;const q=S.items.map((it,i)=>{z+=pen(i);if(it.res==null)return"";k+=Math.floor(it.res/100)*100;return`<tr><td>${esc(it.name)}</td><td><b>${st(it.res)}</b></td><td>${st(k)}</td><td>${st(k+z*1000)}</td></tr>`}).join("");return q?`<div class="set"><table><tr><th>KP</th><th>Tijd</th><th>Som KP</th><th>Met straf</th></tr>${q}</table></div>`:""})()+
+ kaart()+
+ `<p class="mut">Staat er op je papieren kaart iets anders, tik dan op een vakje en neem het over. Dubbele punten hoef je niet te typen: 0910002 wordt 09:10:00,2. Alles erna rekent mee.</p>`}
 
 function showOff(){const n=$("#ofs");if(n)n.textContent=(S.off>=0?"+":"−")+(Math.abs(S.off)/1000).toFixed(1).replace(".",",")+" s"}
 function inst(){m.innerHTML=`<div class="set"><h2>Klok gelijkzetten</h2><p class="mut">Zet de klok bovenaan gelijk met de officiële klok van de organisatie. Tik op de knop precies wanneer daar een nieuwe minuut begint.</p>
  <button style="width:100%;min-height:64px" data-a="sync">Nu begint een nieuwe minuut</button>
  <div class="row" style="margin-top:10px">${[[-1000,"−1 s"],[-100,"−0,1"],[100,"+0,1"],[1000,"+1 s"]].map(x=>`<button data-a="off" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
  <p class="row"><span>Verschil met telefoon: <b id="ofs"></b></span><button data-a="off0" style="flex:0 0 auto">Terug op 0</button></p></div>
- <div class="set"><h2>Straftijd per minuut</h2><div class="row"><label>Te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement van je wedstrijd.</p></div>
- <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><p class="mut">Rallytijden versie 1.1 (29 december 2026)</p>`;showOff()}
+ <div class="set"><h2>Regels van de rally</h2><label>Minuten van TC tot start van de proef<input type="number" inputmode="numeric" data-f="gap" value="${S.gap}"></label><div class="row"><label>Straf per min te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Straf per min te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement. De minuten tot de start gelden voor proeven die je daarna toevoegt.</p></div>
+ <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><p class="mut">Rallytijden versie 1.2 (29 december 2026)</p>`;showOff()}
 
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)});
 go(S.items.length>1?"rit":"schema");tick();setInterval(tick,100);wake();
