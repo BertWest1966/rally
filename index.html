@@ -48,12 +48,13 @@ h2{font-size:20px;margin:4px 0 8px}
 .pen{color:var(--bad);font-weight:700}.ok{color:var(--go)}
 .fuel{color:var(--warn)}.rw{display:flex;gap:12px;width:100%;text-align:left;align-items:center;background:var(--card);border-radius:0;border:0;border-left:5px solid #6d7b8d;border-bottom:1px solid var(--line);padding:8px 10px;font-weight:500}
 .rw.kp{border-left-color:var(--warn);font-weight:700}.rw.cur{background:#2d3643}.rw.dn{opacity:.55}.rw time{font-size:20px;font-weight:700;min-width:62px}.rw span{flex:1}.rw i{font-style:normal;color:var(--mut);font-size:15px;font-weight:400}
-.blok{background:var(--card);border-radius:12px;margin-bottom:12px;overflow:hidden}.bk{background:#1c3f94;padding:8px 12px;display:flex;justify-content:space-between;gap:8px}.bk .pen{color:#ffb3ad}.bk .ok{color:#7df0ab}
+.blok{background:var(--card);border-radius:12px;margin-bottom:12px;overflow:hidden}.bk{background:#1c3f94;padding:8px 12px;display:flex;justify-content:space-between;gap:8px}.bk span{white-space:nowrap}.bk .pen{color:#ffb3ad}.bk .ok{color:#7df0ab}
 .item h3{font-size:16px;margin:14px 0 0}.item h3+.row label{margin-top:4px}
 .kpn{padding:8px 12px 0;font-weight:700;color:var(--warn);display:flex;gap:10px;align-items:center}.kpn b{font-size:20px}.vakken{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 10px}.vakken.drie{grid-template-columns:1fr 1fr 1.3fr}
 .vak small{display:block;color:var(--mut);font-size:13px;margin-bottom:3px;white-space:nowrap}.vak b,.vak input{display:block;font-size:18px;font-weight:700;min-height:44px;line-height:42px;padding:0 8px;border:1px solid var(--line);border-radius:6px;font-family:inherit}.vak b{border-style:dashed}.vak.geel b,.vak.geel input{background:#ffe58a;color:#1c1400;border-color:#ffe58a}
 .km{white-space:nowrap;font-size:27px;font-weight:800;line-height:1.2}
 .form h2{margin-top:2px}.form h3{font-size:18px;margin:0}.keuze{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.keuze button{min-height:96px;font-size:21px;padding:0 8px}.keuze .heel{grid-column:1/-1}.doel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}.doel button:last-child{grid-column:1/-1}.doel button{min-height:50px;padding:0 4px;font-size:17px}.doel .tip{background:var(--warn);color:#1c1400;border-color:var(--warn)}.keuze .heel{grid-column:1/-1}.keuze .tip{background:var(--warn);color:#1c1400;border-color:var(--warn)}.gekozen{margin-bottom:12px}.gekozen b{font-size:24px;flex:2}
+.tkop{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.tkop button{min-height:40px;font-size:16px}.tkop .tip{background:var(--warn);color:#1c1400;border-color:var(--warn)}
 .form .set input{font-size:24px;min-height:50px}.form .set label{margin-top:4px}.form .set{padding:10px 12px}.breed{width:100%;min-height:76px}.gekozen button{flex:0 0 90px}.vs{min-height:24px;margin-top:8px;font-size:18px;font-weight:700}.groot{font-size:34px;min-height:70px;margin:18px auto 0;max-width:240px;text-align:center}
 table{width:100%;border-collapse:collapse}th{color:var(--mut);font-size:14px;font-weight:500}td,th{text-align:right;padding:7px 0 7px 8px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left;padding-left:0}
 .side>button:not(.main){min-height:52px}
@@ -159,11 +160,13 @@ const viaKP=t=>t==="kp",uitT=t=>t==="ro"||t==="so";
 const doelVan=x=>({kp:"tc",pk:"po",rk:"ri",sk:"si"})[x.s]||x.s||(x.rg?"ro":x.sv?"so":"tc"); // ook punten uit versie 2.0 tot 2.6
 const soortVan=i=>{const d=doelVan(S.items[i]);return uitT(d)?d:S.items[i-1]&&S.items[i-1].type==="kp"?"kp":"tc"};
 let F=null;
-const leegF=mode=>({mode,t:"",d:"tc",u:"",min:"",km:"",naam:"",kpn:""});
+const leegF=mode=>({mode,t:"",d:"tc",u:"",min:"",km:"",naam:"",kpn:"",vr:false});
 const stukNa=i=>{const k=S.items.findIndex((x,n)=>n>=Math.max(i,0)&&x.type==="tc");return k<0?null:S.items[k]};
 const tcNr=()=>F&&F.mode==="wijzig"&&(/^TC\s*\d+/i.exec(F.n0)||[])[0]||"TC"+(Math.max(0,...S.items.map(x=>+((/^TC\s*(\d+)/i.exec(x.name)||[])[1]||0)))+1);
 const kpNr=()=>"KP"+(S.items.filter(x=>x.type==="kp").length+1);
-const autoNaam=(t,d)=>uitT(t)?SOORT[t]:d==="tc"?tcNr():d==="kt"?tcNr()+" "+kpNr():DOEL[d]; // kt = de TC aan een KP
+// elke plaats waar je inklokt is een TC: "TC4 Podium", "TC5 Regroup OUT"; kt = de TC aan een KP
+const autoNaam=(t,d)=>tcNr()+(uitT(t)?" "+SOORT[t]:d==="tc"?"":" "+(d==="kt"?kpNr():DOEL[d]));
+const eigenNaam=n=>/^TC\s*\d/i.test(n)?n:tcNr()+" "+n;
 const kpNaam=()=>(kpNr()+" "+(laatste().kpn||"")).trim(); // nummer plus de naam die bij de TC ervoor is ingevuld
 const naarKP=()=>S.items.push({id:++S.n,type:"kp",name:kpNaam(),allow:S.gap,len:null,km:null,act:null});
 // na een KP zonder vervolg (staart) of aan de TC van een KP ligt de keuze al vast
@@ -173,14 +176,15 @@ function minuten(){return (parseInt(F.u)||0)*60+(parseInt(F.min)||0)}
 function voorspel(){const e=$("#vs");if(!e)return;const a=minuten();if(!a||!F.t){e.textContent="";return}
  if(viaKP(F.t)&&!(F.mode!=="wijzig"&&staart()&&laatste().act!=null)){e.textContent="De tijd loopt vanaf de start van de KP.";return}
  const L=F.mode==="wijzig"?S.items.indexOf(stukNa(cur()))-1:S.items.length-1,p=S.items[L];
- e.textContent=p.type==="kp"&&p.act==null?"":(uitT(F.t)?"Vertrek om ":"Inklokken om ")+hm((p.act!=null?p.act:plan(L))+a)}
+ const nm=F.mode==="wijzig"&&F.d===F.d0?F.n0:!uitT(F.t)&&F.d==="an"?eigenNaam(F.naam.trim()):autoNaam(F.t,F.d);
+ e.textContent=p.type==="kp"&&p.act==null?"":nm+": "+(uitT(F.t)?"vertrek om ":"inklokken om ")+hm((p.act!=null?p.act:plan(L))+a)}
 function formulier(){const i=cur(),w=F.mode==="wijzig",rust=uitT(F.t),waar=S.items[S.items.length-1];
  const tip={ri:"ro",si:"so"}[doelVan(waar)]; // na IN volgt normaal OUT
  sig="form";
  m.innerHTML=`<div class="form">${F.t&&F.mode!=="wijzig"?"":`<h2>${w?"Stuk wijzigen":F.mode==="vooraf"?"Volgend stuk na "+esc(waar.name):"Volgend stuk"}</h2>`}
  ${w?`<div class="row gekozen"><b>${F.t==="kp"?"Na de KP":SOORT[F.t]}</b></div>`:F.t?`<div class="row gekozen"><b>${staart()?"Na "+esc(waar.name):F.t==="kp"?"Na de KP":SOORT[F.t]}</b>${F.t==="kp"?"":'<button data-a="soort" data-s="">Terug</button>'}</div>`:`<div class="keuze">${["tc","ro","so"].map(k=>`<button data-a="soort" data-s="${k}" class="${k===tip?"tip":""} ${k==="tc"?"heel":""}">${SOORT[k]}</button>`).join("")}</div>`}
- ${F.t&&!rust?`<h3>Waar kom je aan?</h3><div class="doel">${Object.keys(DOEL).map(k=>`<button data-a="doel" data-d="${k}" class="${F.d===k?"tip":""}" aria-pressed="${F.d===k}">${k==="tc"?esc(F.d0==="tc"?F.n0:tcNr()):DOEL[k]}</button>`).join("")}</div>${F.d==="an"?`<div class="row" style="margin-bottom:12px"><label>Naam<input data-v="naam" value="${esc(F.naam)}" placeholder="bijvoorbeeld TC4A"></label></div>`:""}`:""}
- ${F.t?`<div class="set"><h3>${rust?"Duur":"Toegestane tijd"}</h3><div class="row"><label>Uur<input type="number" inputmode="numeric" min="0" data-v="u" value="${esc(F.u)}" placeholder="0"></label><label>Minuten<input type="number" inputmode="numeric" min="0" data-v="min" value="${esc(F.min)}"></label>${rust?"":`<label>Km<input inputmode="decimal" placeholder="–" data-v="km" value="${esc(F.km)}"></label>`}</div>${!rust&&F.d==="kt"?`<div class="row"><label>Naam van de KP (mag leeg)<input data-v="kpn" value="${esc(F.kpn)}" placeholder="bijvoorbeeld Büllingen" autocomplete="off"></label></div>`:""}
+ ${F.t&&!rust?`<h3>Waar kom je aan?</h3><div class="doel">${Object.keys(DOEL).map(k=>`<button data-a="doel" data-d="${k}" class="${F.d===k?"tip":""}" aria-pressed="${F.d===k}">${k==="tc"?esc(F.d0==="tc"?F.n0:tcNr()):DOEL[k]}</button>`).join("")}</div>${F.d==="an"?`<div class="row" style="margin-bottom:12px"><label>Naam<input data-v="naam" value="${esc(F.naam)}" placeholder="bijvoorbeeld TC4A of Parc fermé"></label></div>`:""}`:""}
+ ${F.t?`<div class="set"><div class="tkop"><h3>${rust?"Duur":"Toegestane tijd"}</h3>${rust?"":`<button data-a="vr" class="${F.vr?"tip":""}" aria-pressed="${F.vr}">Te vroeg mag: ${F.vr?"ja":"nee"}</button>`}</div><div class="row"><label>Uur<input type="number" inputmode="numeric" min="0" data-v="u" value="${esc(F.u)}" placeholder="0"></label><label>Minuten<input type="number" inputmode="numeric" min="0" data-v="min" value="${esc(F.min)}"></label>${rust?"":`<label>Km<input inputmode="decimal" placeholder="–" data-v="km" value="${esc(F.km)}"></label>`}</div>${!rust&&F.d==="kt"?`<div class="row"><label>Naam van de KP (mag leeg)<input data-v="kpn" value="${esc(F.kpn)}" placeholder="bijvoorbeeld Büllingen" autocomplete="off"></label></div>`:""}
  ${rust?"":`${viaKP(F.t)?'<p class="mut" style="margin:6px 0 0">De volledige afstand, met de KP erbij.</p>':""}`}
  <div id="vs" class="vs"></div></div><button class="main breed" data-a="ok">${w?"Bewaren":"Klaar"}</button>`:""}
  ${F.mode!=="nieuw"?`<div class="row" style="margin-top:10px"><button data-a="annul">Annuleren</button>${w&&!gestart(i)?'<button class="danger" data-a="weg">Stuk wissen</button>':""}</div>`:""}
@@ -190,11 +194,11 @@ const gestart=i=>{const it=S.items[i];return !!it&&it.type==="tc"&&S.items[i-1]&
 function bewaar(){const a=minuten(),km=parseFloat(String(F.km).replace(",","."))||null,naam=F.naam.trim();
  if(!uitT(F.t)&&F.d==="an"&&!naam){alert("Vul een naam in.");return}
  if(!a){alert(uitT(F.t)?"Vul de duur in.":"Vul de toegestane tijd in.");return}
- if(F.mode==="wijzig"){const x=stukNa(cur());x.allow=a;x.km=km;if(!uitT(F.t)){if(F.d==="an")x.name=naam;else if(F.d!==F.d0)x.name=autoNaam(F.t,F.d);x.s=F.d;x.kpn=F.d==="kt"?F.kpn.trim():"";const k=S.items.indexOf(x)+1;if(F.d0==="kt"&&F.d!=="kt"&&S.items[k]&&k===S.items.length-1&&S.items[k].act==null)S.items.pop();else if(F.d==="kt"&&S.items[k]&&S.items[k].type==="kp")S.items[k].name=(S.items[k].name.split(" ")[0]+" "+x.kpn).trim()}}
+ if(F.mode==="wijzig"){const x=stukNa(cur());x.allow=a;x.km=km;if(!uitT(F.t)){if(F.d==="an")x.name=eigenNaam(naam);else if(F.d!==F.d0)x.name=autoNaam(F.t,F.d);x.s=F.d;x.kpn=F.d==="kt"?F.kpn.trim():"";x.free=F.vr;const k=S.items.indexOf(x)+1;if(F.d0==="kt"&&F.d!=="kt"&&S.items[k]&&k===S.items.length-1&&S.items[k].act==null)S.items.pop();else if(F.d==="kt"&&S.items[k]&&S.items[k].type==="kp")S.items[k].name=(S.items[k].name.split(" ")[0]+" "+x.kpn).trim()}}
  else{const add=o=>S.items.push(Object.assign({id:++S.n,type:"tc",name:"",allow:0,len:null,km:null,act:null},o));
   if(viaKP(F.t)&&!staart())add({type:"kp",name:kpNaam(),allow:S.gap});
-  const n=!uitT(F.t)&&F.d==="an"?naam:autoNaam(F.t,F.d);
-  add({name:n,allow:a,km:uitT(F.t)?null:km,s:uitT(F.t)?F.t:F.d,kpn:!uitT(F.t)&&F.d==="kt"?F.kpn.trim():"",rg:F.t==="ro",sv:F.t==="so"})}
+  const n=!uitT(F.t)&&F.d==="an"?eigenNaam(naam):autoNaam(F.t,F.d);
+  add({name:n,allow:a,km:uitT(F.t)?null:km,s:uitT(F.t)?F.t:F.d,free:!uitT(F.t)&&F.vr,kpn:!uitT(F.t)&&F.d==="kt"?F.kpn.trim():"",rg:F.t==="ro",sv:F.t==="so"})}
  F=null;sig=""}
 m.addEventListener("input",e=>{const v=e.target.dataset.v;if(v&&F){F[v]=e.target.value;voorspel()}});
 function tick(){
@@ -205,7 +209,7 @@ function tick(){
  if(it){const T=it.type==="kp"?startMs(i):msOf(plan(i)),s=(T-t)/1000;
   if(it.type==="tc"){
    // aftellen naar de ideale tijd; geel vanaf de minuut ervoor (inklokken mag al, op de kaart komt de ideale tijd), groen in de ideale minuut
-   if(s>0){const c=Math.ceil(s);big=dur(c);if(s<=60){cls="warn";msg="Inklokken mag al, wordt "+hm(plan(i))}else msg="tot je ideale tijd";if(c===60||c===10)beep(i+"t"+c,700,.25)}
+   if(s>0){const c=Math.ceil(s);big=dur(c);if(s<=60){cls="warn";msg="Inklokken mag al, wordt "+hm(plan(i))}else if(it.free){cls="warn";msg="Vroeger mag, wordt "+hm(plan(i))}else msg="tot je ideale tijd";if(c===60||c===10)beep(i+"t"+c,700,.25)}
    else if(s>-60){const c=Math.ceil(60+s);big="NU";cls="go";msg="Inklokken, nog "+c+" s zonder straf";if(s>-5)beep(i+"t0",1100,.7);if(c===10)beep(i+"tl",900,.4)}
    else{big="+"+dur(-s);const n=Math.floor(-s/60);cls="bad";msg=n+" min te laat, straf "+dur(n*S.late)}
   }else if(wacht(it)){big=s>0?dur(Math.ceil(s)):"+"+dur(-s);cls="";msg=s>0?"tot de voorziene start":"later dan voorzien";
@@ -245,16 +249,17 @@ function herstel(){const i=cur(),it=S.items[i],p=S.items[(i<0?S.items.length:i)-
  if(F&&F.mode==="nieuw")F=null}
 m.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=cur(),it=S.items[i],p=S.items[(i<0?S.items.length:i)-1];
  if(tab==="rit"){
-  if(a==="in"){if(!it.free&&msOf(plan(i))-6e4>now()&&!armed)armed=Date.now()+4000;else{armed=0;const q=msOf(plan(i))-now();it.act=q>0&&q<=6e4?plan(i):minOf(now());S.legOud=S.leg||0;S.leg=0}}
+  if(a==="in"){if(!it.free&&msOf(plan(i))-6e4>now()&&!armed)armed=Date.now()+4000;else{armed=0;const q=msOf(plan(i))-now();it.act=q>0&&(q<=6e4||it.free)?plan(i):minOf(now());S.legOud=S.leg||0;S.leg=0}}
   if(a==="fin"){it.act=plan(i);it.res=Math.max(0,now()-startMs(i));S.toon=it.id}
   if(a==="door")S.toon=0;
   if(a==="wacht"){if(now()-startMs(i)>0&&!confirm("De chrono loopt al. Start annuleren?"))return;wis(it)}
   if(a==="soort"){F.t=b.dataset.s;formulier();const x=m.querySelector('[data-v=min]');if(x&&!F.min)x.focus();return}
+  if(a==="vr"){F.vr=!F.vr;formulier();return}
   if(a==="doel"){F.d=b.dataset.d;if(F.d==="an"&&F.mode!=="wijzig")F.naam="";formulier();if(F.d==="an"){const x=m.querySelector("[data-v=naam]");x.focus()}return}
   if(a==="ok"){bewaar();save();tick();m.scrollTop=0;return}
   if(a==="annul"){F=null;sig="";tick();return}
   if(a==="vooraf"){F=nieuwF("vooraf");formulier();m.scrollTop=0;return}
-  if(a==="wijzig"){const x=stukNa(i);F={mode:"wijzig",t:soortVan(S.items.indexOf(x)),u:String(Math.floor(x.allow/60)),min:String(x.allow%60),km:kmv(x.km),naam:x.name,n0:x.name,kpn:x.kpn||"",d:doelVan(x),d0:doelVan(x)};formulier();m.scrollTop=0;return}
+  if(a==="wijzig"){const x=stukNa(i);F={mode:"wijzig",t:soortVan(S.items.indexOf(x)),u:String(Math.floor(x.allow/60)),min:String(x.allow%60),km:kmv(x.km),naam:x.name,n0:x.name,kpn:x.kpn||"",vr:!!x.free,d:doelVan(x),d0:doelVan(x)};formulier();m.scrollTop=0;return}
   if(a==="weg"){if(!confirm("Dit stuk wissen?"))return;const e=S.items.indexOf(stukNa(i));S.items.splice(i,e-i+1);F=null;sig=""}
   if(a==="start0"){S.start=null;sig=""}
   if(a==="zet0"){const q=$("#s0").value.split(":");if(q.length<2)return;S.start=+q[0]*60+ +q[1];save();sig="";tick();return}
@@ -315,7 +320,7 @@ function inst(){m.innerHTML=`<div class="set"><h2>Klok gelijkzetten</h2><p class
  <div class="row" style="margin-top:10px">${[[-1000,"−1 s"],[-100,"−0,1"],[100,"+0,1"],[1000,"+1 s"]].map(x=>`<button data-a="off" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
  <p class="row"><span>Verschil met telefoon: <b id="ofs"></b></span><button data-a="off0" style="flex:0 0 auto">Terug op 0</button></p></div>
  <div class="set"><h2>Regels van de rally</h2><label>Minuten van TC tot start van de proef<input type="number" inputmode="numeric" data-f="gap" value="${S.gap}"></label><div class="row"><label>Straf per min te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Straf per min te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement. De minuten tot de start gelden voor proeven die je daarna toevoegt.</p></div>
- <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.12 (31 december 2026)</p>`;showOff()}
+ <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.13 (31 december 2026)</p>`;showOff()}
 
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)});
 go("rit");tick();setInterval(tick,100);wake();
