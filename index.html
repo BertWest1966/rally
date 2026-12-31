@@ -226,7 +226,7 @@ function tick(){
    m.innerHTML=`<div class="live"><div class="panel" id="pan"><div class="nm">${esc(it.name)}</div>
    <div class="tgt">${wacht(it)?"Start voorzien om":it.type==="tc"?(it.rg||it.sv?"Vertrek om":"Inklokken om"):running?"Gestart om":"Start om"} <b>${hm(plan(i))}</b></div>${it.shift?`<div class="msg">aangepast met ${it.shift>0?"+":"−"}${Math.abs(it.shift)} min</div>`:""}<div class="big" id="big"></div><div class="msg" id="msg"></div></div>
    <div class="side">${it.type==="tc"?`<button class="main" data-a="in">${armed?"TE VROEG! Tik nog eens":"INGEKLOKT"}</button>${it.rg?`<div class="info"><label>Vertrektijd van de organisatie<div class="row"><input type="time" id="nt" value="${hm(plan(i))}"><button data-a="zet">Instellen</button></div></label></div>`:""}`:wacht(it)?`<button class="main" data-a="nu">START om <span id="vm"></span></button><div class="mut" style="text-align:center">Tik in de minuut voor je start. De chrono begint op de volgende volle minuut.</div>`:
-    `<button class="main" data-a="fin" ${running?"":"disabled"}>FINISH</button><div class="row"><button data-a="km">Start −1 min</button><button data-a="kp">Start +1 min</button></div><button data-a="wacht">Start annuleren</button>`}
+    `<button class="main" data-a="fin" ${running?"":"disabled"}>FINISH</button><button data-a="wacht">Start annuleren</button>`}
    ${legs(it)}${nx?`<div class="info">Daarna: ${esc(nx.name)} ${wacht(it)?`<b>${hd(nx.allow)}</b> na de start`:`om <b>${hm(plan(i+1))}</b>`}${nx.type==="kp"&&nx.len?", "+kms(nx.len):""}${nx.type==="tc"&&it.type==="kp"&&nx.km?", "+kms(nx.km)+" vanaf "+esc(code(S.items[i-1]))+' <b class="rest"></b>':""}${nx.note?`<br><b class="fuel">⛽ ${esc(nx.note)}</b>`:""}</div>`:""}
    <div class="row">${i>0?'<button data-a="wijzig">Stuk wijzigen</button>':'<button data-a="start0">Starttijd wijzigen</button>'}${stukNa(i)===S.items[S.items.length-1]?'<button data-a="vooraf">Volgend stuk invullen</button>':""}</div>
    ${prevBox(i)}</div></div>`}}
@@ -237,7 +237,6 @@ m.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return
   if(a==="in"){if(!it.free&&msOf(plan(i))-6e4>now()&&!armed)armed=Date.now()+4000;else{armed=0;const q=msOf(plan(i))-now();it.act=q>0&&q<=6e4?plan(i):minOf(now());S.legOud=S.leg||0;S.leg=0}}
   if(a==="fin"){it.act=plan(i);it.res=Math.max(0,now()-startMs(i));S.toon=it.id}
   if(a==="door")S.toon=0;
-  if(a==="km"||a==="kp"){const v=a==="kp"?1:-1;if(it.fix!=null)it.fix=mod(it.fix+v,DAY);else it.shift=(it.shift||0)+v}
   if(a==="wacht"){if(now()-startMs(i)>0&&!confirm("De chrono loopt al. Start annuleren?"))return;wis(it)}
   if(a==="soort"){F.t=b.dataset.s;formulier();const x=m.querySelector('[data-v=min]');if(x&&!F.min)x.focus();return}
   if(a==="ok"){bewaar();save();tick();m.scrollTop=0;return}
@@ -302,7 +301,7 @@ function inst(){m.innerHTML=`<div class="set"><h2>Klok gelijkzetten</h2><p class
  <div class="row" style="margin-top:10px">${[[-1000,"−1 s"],[-100,"−0,1"],[100,"+0,1"],[1000,"+1 s"]].map(x=>`<button data-a="off" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
  <p class="row"><span>Verschil met telefoon: <b id="ofs"></b></span><button data-a="off0" style="flex:0 0 auto">Terug op 0</button></p></div>
  <div class="set"><h2>Regels van de rally</h2><label>Minuten van TC tot start van de proef<input type="number" inputmode="numeric" data-f="gap" value="${S.gap}"></label><div class="row"><label>Straf per min te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Straf per min te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement. De minuten tot de start gelden voor proeven die je daarna toevoegt.</p></div>
- <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.1 (31 december 2026)</p>`;showOff()}
+ <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.2 (31 december 2026)</p>`;showOff()}
 
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)});
 go("rit");tick();setInterval(tick,100);wake();
