@@ -65,8 +65,9 @@ table{width:100%;border-collapse:collapse}th{color:var(--mut);font-size:14px;fon
 }
 .side{display:flex;flex-direction:column;gap:10px}
 .ft{display:grid;grid-template-columns:auto auto;gap:6px 18px;justify-content:center;align-items:baseline;margin-top:22px;text-align:left}.ft span{font-size:22px}.ft b{font-size:36px;line-height:1.2}
+.stap .nm{font-size:min(11.5vw,60px);font-weight:800;line-height:1.1;overflow-wrap:anywhere}.stap .tgt{font-size:24px;font-weight:600;margin-top:6px}.stap .tgt b{display:block;font-size:min(18vw,96px);font-weight:800;line-height:1.05;letter-spacing:-.02em}.stap .big{margin-top:12px;padding-top:8px;border-top:3px solid color-mix(in srgb,currentColor 35%,transparent)}
 .run{height:100%}.run .panel{flex:0 0 auto;min-height:0;height:auto;padding:12px 14px}.run .msg:empty{display:none}.run .side{flex:1;align-self:stretch}.run .main{flex:1;font-size:min(17vw,84px)}
-@media (orientation:landscape) and (max-height:500px){.run .panel,.run .side{height:100%}.run .main{font-size:min(8vw,72px)}.fin .panel{padding:8px 14px}.fin .big,.fin .big.lg{font-size:min(11vw,24vh)}.ft{margin-top:8px;gap:0 16px}.ft b{font-size:28px}.ft span{font-size:18px}}
+@media (orientation:landscape) and (max-height:500px){.stap .nm{font-size:26px}.stap .tgt{margin:0;font-size:18px}.panel.stap .tgt b{display:inline;font-size:36px}.stap .big{font-size:min(14vw,26vh);margin-top:4px;padding-top:2px}.run .panel,.run .side{height:100%}.run .main{font-size:min(8vw,72px)}.fin .panel{padding:8px 14px}.fin .big,.fin .big.lg{font-size:min(11vw,24vh)}.ft{margin-top:8px;gap:0 16px}.ft b{font-size:28px}.ft span{font-size:18px}}
 </style>
 </head>
 <body>
@@ -229,13 +230,13 @@ function tick(){
  if(ns!==sig){sig=ns;
   if(running)m.innerHTML=`<div class="live run"><div class="panel" id="pan"><div class="nm">${esc(it.name)}, gestart om ${hm(plan(i))}</div><div class="big" id="big"></div><div class="msg" id="msg"></div></div><div class="side"><button class="main" data-a="fin">FINISH</button>${pas?'<button data-a="wacht">Start annuleren</button>':""}</div></div>`;
   else{const nx=S.items[i+1];
-   m.innerHTML=`<div class="live"><div class="panel" id="pan"><div class="nm">${esc(it.name)}</div>
+   m.innerHTML=`<div class="live"><div class="panel stap" id="pan"><div class="nm">${esc(it.name)}</div>
    <div class="tgt">${wacht(it)?"Start voorzien om":it.type==="tc"?(it.rg||it.sv?"Vertrek om":"Inklokken om"):"Start om"} <b>${hm(plan(i))}</b></div>${it.shift?`<div class="msg">aangepast met ${it.shift>0?"+":"−"}${Math.abs(it.shift)} min</div>`:""}<div class="big" id="big"></div><div class="msg" id="msg"></div></div>
    <div class="side">${it.type==="tc"?`<button class="main" data-a="in">${armed?"TE VROEG! Tik nog eens":"INGEKLOKT"}</button>${it.rg?`<div class="info"><label>Vertrektijd van de organisatie<div class="row"><input type="time" id="nt" value="${hm(plan(i))}"><button data-a="zet">Instellen</button></div></label></div>`:""}`:wacht(it)?`<button class="main" data-a="nu">START om <span id="vm"></span></button><div class="mut" style="text-align:center">Tik in de minuut voor je start. De chrono begint op de volgende volle minuut.</div>`:
     `<button data-a="wacht">Start annuleren</button>`}
    ${legs(it)}${nx?`<div class="info">Daarna: ${esc(nx.name)} ${wacht(it)?`<b>${hd(nx.allow)}</b> na de start`:`om <b>${hm(plan(i+1))}</b>`}${nx.type==="kp"&&nx.len?", "+kms(nx.len):""}${nx.type==="tc"&&it.type==="kp"&&nx.km?", "+kms(nx.km)+" vanaf "+esc(code(S.items[i-1]))+' <b class="rest"></b>':""}${nx.note?`<br><b class="fuel">⛽ ${esc(nx.note)}</b>`:""}</div>`:""}
    <div class="row">${i>0?(stukNa(i)?'<button data-a="wijzig">Stuk wijzigen</button>':""):'<button data-a="start0">Starttijd wijzigen</button>'}${!stukNa(i)||stukNa(i)===laatste()?'<button data-a="vooraf">Volgend stuk invullen</button>':""}</div></div></div>`}}
- if(it){$("#pan").className="panel "+cls;$("#big").textContent=big;$("#big").className="big"+(big.length>7?" xl":big.length>6?" lg":"");$("#msg").textContent=msg;toonRest(i);const v=$("#vm");if(v)v.textContent=hm(minOf(volg()))}
+ if(it){$("#pan").className="panel "+cls+(running?"":" stap");$("#big").textContent=big;$("#big").className="big"+(big.length>7?" xl":big.length>6?" lg":"");$("#msg").textContent=msg;toonRest(i);const v=$("#vm");if(v)v.textContent=hm(minOf(volg()))}
 }
 // laatste stap terugdraaien: inklokking of finish
 function herstel(){const i=cur(),it=S.items[i],p=S.items[(i<0?S.items.length:i)-1];if(!p)return;p.act=null;delete p.res;S.toon=0;
@@ -312,7 +313,7 @@ function inst(){m.innerHTML=`<div class="set"><h2>Klok gelijkzetten</h2><p class
  <div class="row" style="margin-top:10px">${[[-1000,"−1 s"],[-100,"−0,1"],[100,"+0,1"],[1000,"+1 s"]].map(x=>`<button data-a="off" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
  <p class="row"><span>Verschil met telefoon: <b id="ofs"></b></span><button data-a="off0" style="flex:0 0 auto">Terug op 0</button></p></div>
  <div class="set"><h2>Regels van de rally</h2><label>Minuten van TC tot start van de proef<input type="number" inputmode="numeric" data-f="gap" value="${S.gap}"></label><div class="row"><label>Straf per min te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Straf per min te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement. De minuten tot de start gelden voor proeven die je daarna toevoegt.</p></div>
- <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.10 (31 december 2026)</p>`;showOff()}
+ <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.11 (31 december 2026)</p>`;showOff()}
 
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)});
 go("rit");tick();setInterval(tick,100);wake();
