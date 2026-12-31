@@ -143,12 +143,6 @@ let tab="rit",sig="",armed=0;
 function go(t){tab=t;sig="";document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
  if(t==="tijden")tijden();else if(t==="inst")inst();else tick();m.scrollTop=0}
 
-function prevBox(i){if(i<1)return"";const p=S.items[i-1];
- if(p.type==="tc"){const d=diff(i-1),pp=pen(i-1);
-  return `<div class="info"><div class="row"><span>${esc(p.name)}: <b>${hm(p.act)}</b> ${d?`<span class="pen">${Math.abs(d)} min ${d>0?"te laat":"te vroeg"}${pp?", +"+dur(pp):", mag"}</span>`:'<span class="ok">op tijd</span>'}</span></div>
-  <div class="row" style="margin-top:8px"><button data-a="pm">−1 min</button><button data-a="pp">+1 min</button><button data-a="undo">Herstel</button></div></div>`}
- return `<div class="info"><div class="row"><span>${esc(p.name)}: <b>${st(p.res)}</b></span><button data-a="undo">Herstel</button></div></div>`}
-
 const kms=x=>Number(x).toFixed(2).replace(".",",")+" km";
 const legs=it=>it.km||it.note?`<div class="info">${it.km?(cur()>0?`<div class="row"><button style="flex:0 0 60px;padding:0" data-a="lm" aria-label="100 meter minder">−0,1</button><div style="flex:3;text-align:center"><div class="km rest"></div><span class="mut">van ${kms(it.km)}</span></div><button style="flex:0 0 60px;padding:0" data-a="lp" aria-label="100 meter meer">+0,1</button></div>`:kms(it.km)):""}${it.note?`<b class="fuel">⛽ ${esc(it.note)}</b>`:""}</div>`:"";
 const hd=x=>Math.floor(x/60)+":"+p2(x%60);
@@ -183,7 +177,7 @@ function formulier(){const i=cur(),w=F.mode==="wijzig",rust=uitT(F.t),waar=S.ite
  ${rust?"":`<div class="row"><label>Afstand in km (mag leeg blijven)<input inputmode="decimal" data-v="km" value="${esc(F.km)}"></label></div>${viaKP(F.t)?'<p class="mut" style="margin:6px 0 0">De volledige afstand, met de KP erbij.</p>':""}`}
  <div id="vs" class="vs"></div></div><button class="main breed" data-a="ok">${w?"Bewaren":"Klaar"}</button>`:""}
  ${F.mode!=="nieuw"?`<div class="row" style="margin-top:10px"><button data-a="annul">Annuleren</button>${w&&!gestart(i)?'<button class="danger" data-a="weg">Stuk wissen</button>':""}</div>`:""}
- ${F.mode==="nieuw"&&!F.t?`<div class="side" style="margin-top:14px">${prevBox(S.items.length)}<p class="mut" style="margin:0">Rally gedaan? Je tijden en je totaal staan bij Tijden.</p></div>`:""}</div>`;
+ ${F.mode==="nieuw"&&!F.t?`<div class="side" style="margin-top:14px"><p class="mut" style="margin:0">Verkeerd ingeklokt? Verbeter het bij Tijden.</p></div>`:""}</div>`;
  voorspel()}
 const gestart=i=>{const it=S.items[i];return !!it&&it.type==="tc"&&S.items[i-1]&&S.items[i-1].type==="kp"||!!it&&it.type==="kp"&&it.fix!=null};
 function bewaar(){const a=minuten(),km=parseFloat(String(F.km).replace(",","."))||null,naam=F.naam.trim();
@@ -234,10 +228,13 @@ function tick(){
    <div class="side">${it.type==="tc"?`<button class="main" data-a="in">${armed?"TE VROEG! Tik nog eens":"INGEKLOKT"}</button>${it.rg?`<div class="info"><label>Vertrektijd van de organisatie<div class="row"><input type="time" id="nt" value="${hm(plan(i))}"><button data-a="zet">Instellen</button></div></label></div>`:""}`:wacht(it)?`<button class="main" data-a="nu">START om <span id="vm"></span></button><div class="mut" style="text-align:center">Tik in de minuut voor je start. De chrono begint op de volgende volle minuut.</div>`:
     `<button data-a="wacht">Start annuleren</button>`}
    ${legs(it)}${nx?`<div class="info">Daarna: ${esc(nx.name)} ${wacht(it)?`<b>${hd(nx.allow)}</b> na de start`:`om <b>${hm(plan(i+1))}</b>`}${nx.type==="kp"&&nx.len?", "+kms(nx.len):""}${nx.type==="tc"&&it.type==="kp"&&nx.km?", "+kms(nx.km)+" vanaf "+esc(code(S.items[i-1]))+' <b class="rest"></b>':""}${nx.note?`<br><b class="fuel">⛽ ${esc(nx.note)}</b>`:""}</div>`:""}
-   <div class="row">${i>0?'<button data-a="wijzig">Stuk wijzigen</button>':'<button data-a="start0">Starttijd wijzigen</button>'}${stukNa(i)===S.items[S.items.length-1]?'<button data-a="vooraf">Volgend stuk invullen</button>':""}</div>
-   ${prevBox(i)}</div></div>`}}
+   <div class="row">${i>0?'<button data-a="wijzig">Stuk wijzigen</button>':'<button data-a="start0">Starttijd wijzigen</button>'}${stukNa(i)===S.items[S.items.length-1]?'<button data-a="vooraf">Volgend stuk invullen</button>':""}</div></div></div>`}}
  if(it){$("#pan").className="panel "+cls;$("#big").textContent=big;$("#big").className="big"+(big.length>7?" xl":big.length>6?" lg":"");$("#msg").textContent=msg;toonRest(i);const v=$("#vm");if(v)v.textContent=hm(minOf(volg()))}
 }
+// laatste stap terugdraaien: inklokking of finish
+function herstel(){const i=cur(),it=S.items[i],p=S.items[(i<0?S.items.length:i)-1];if(!p)return;p.act=null;delete p.res;S.toon=0;
+ if(p.type==="tc"){if(it)wis(it);S.leg=(S.legOud||0)+(S.leg||0);S.legOud=0}
+ if(F&&F.mode==="nieuw")F=null}
 m.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=cur(),it=S.items[i],p=S.items[(i<0?S.items.length:i)-1];
  if(tab==="rit"){
   if(a==="in"){if(!it.free&&msOf(plan(i))-6e4>now()&&!armed)armed=Date.now()+4000;else{armed=0;const q=msOf(plan(i))-now();it.act=q>0&&q<=6e4?plan(i):minOf(now());S.legOud=S.leg||0;S.leg=0}}
@@ -255,10 +252,10 @@ m.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return
   if(a==="zet0"){const q=$("#s0").value.split(":");if(q.length<2)return;S.start=+q[0]*60+ +q[1];save();sig="";tick();return}
   if(a==="zet"){const q=$("#nt").value.split(":");if(q.length<2)return;it.fix=+q[0]*60+ +q[1]}
   if(a==="nu"){it.fix=minOf(volg());delete it.dist}
-  if(a==="pm"||a==="pp")p.act=mod(p.act+(a==="pp"?1:-1),DAY);
-  if(a==="undo"){if(p.type==="tc"&&!confirm(p.name+" opnieuw openzetten?"))return;p.act=null;delete p.res;if(p.type==="tc"){if(it)wis(it);S.leg=(S.legOud||0)+(S.leg||0);S.legOud=0}}
+  if(a==="undo")herstel();
   if(a==="lm"||a==="lp")S.leg=(S.leg||0)+(a==="lm"?100:-100);
   if(F)sig="";save();tick();return}
+ if(a==="terug"){const i=cur(),p=S.items[(i<0?S.items.length:i)-1];if(confirm(p.name+(p.type==="kp"?": finish ongedaan maken? De chrono loopt dan verder.":": inklokking ongedaan maken?"))){herstel();save();go("rit")}return}
  if(a==="wipe"&&confirm("Nieuwe rally beginnen? Alle tijden van deze rally worden gewist.")){const o=S;S=fresh();for(const k of ["off","sound","late","early","gap"])S[k]=o[k];F=null;save();go("rit");return}
  if(a==="off"){S.off+=+b.dataset.v;showOff()}
  if(a==="sync"){const t=now(),r=Math.round(t/60000)*60000;S.off+=r-t;showOff()}
@@ -300,6 +297,7 @@ function tijden(){let a=0,b=0;S.items.forEach((it,i)=>{if(it.res!=null)a+=Math.f
  (S.items.some(done)?"":'<p class="mut">Nog geen tijden. Ze verschijnen hier na het inklokken en na elke proef.</p>')+
  (()=>{let k=0,z=0;const q=S.items.map((it,i)=>{z+=pen(i);if(it.res==null)return"";k+=Math.floor(it.res/100)*100;return`<tr><td>${esc(it.name)}</td><td><b>${st(it.res)}</b></td><td>${st(k)}</td><td>${st(k+z*1000)}</td></tr>`}).join("");return q?`<div class="set"><table><tr><th>KP</th><th>Tijd</th><th>Som KP</th><th>Met straf</th></tr>${q}</table></div>`:""})()+
  kaart()+
+ (S.items[0].act!=null?`<button data-a="terug" style="width:100%">Laatste stap ongedaan maken (${esc(S.items[(cur()<0?S.items.length:cur())-1].name)})</button>`:"")+
  `<p class="mut">Staat er op je papieren kaart iets anders, tik dan op een vakje en neem het over. Dubbele punten hoef je niet te typen: 0910002 wordt 09:10:00,2. Alles erna rekent mee.</p>`}
 
 function showOff(){const n=$("#ofs");if(n)n.textContent=(S.off>=0?"+":"−")+(Math.abs(S.off)/1000).toFixed(1).replace(".",",")+" s"}
@@ -308,7 +306,7 @@ function inst(){m.innerHTML=`<div class="set"><h2>Klok gelijkzetten</h2><p class
  <div class="row" style="margin-top:10px">${[[-1000,"−1 s"],[-100,"−0,1"],[100,"+0,1"],[1000,"+1 s"]].map(x=>`<button data-a="off" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
  <p class="row"><span>Verschil met telefoon: <b id="ofs"></b></span><button data-a="off0" style="flex:0 0 auto">Terug op 0</button></p></div>
  <div class="set"><h2>Regels van de rally</h2><label>Minuten van TC tot start van de proef<input type="number" inputmode="numeric" data-f="gap" value="${S.gap}"></label><div class="row"><label>Straf per min te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Straf per min te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement. De minuten tot de start gelden voor proeven die je daarna toevoegt.</p></div>
- <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.7 (31 december 2026)</p>`;showOff()}
+ <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.8 (31 december 2026)</p>`;showOff()}
 
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)});
 go("rit");tick();setInterval(tick,100);wake();
