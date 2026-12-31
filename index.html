@@ -194,9 +194,9 @@ function tick(){
  let cls="",big="",msg="",running=false;
  if(it){const T=it.type==="kp"?startMs(i):msOf(plan(i)),s=(T-t)/1000;
   if(it.type==="tc"){
-   // inklokken mag vanaf de minuut voor de ideale tijd; op de kaart komt dan de ideale tijd
-   if(s>60){const c=Math.ceil(s-60);big=dur(c);cls=it.free?"go":c<=60?"warn":"";msg=it.free?"Vroeger inklokken mag":"tot je mag inklokken, vanaf "+hm(plan(i)-1);if(c===60||c===10)beep(i+"t"+c,700,.25)}
-   else if(s>-60){const c=Math.ceil(60+s);big=dur(c);cls=c<=10?"warn":"go";msg="NU INKLOKKEN, wordt "+hm(plan(i));if(s>55)beep(i+"t0",1100,.7);if(c===10)beep(i+"tl",900,.4)}
+   // aftellen naar de ideale tijd; geel vanaf de minuut ervoor (inklokken mag al, op de kaart komt de ideale tijd), groen in de ideale minuut
+   if(s>0){const c=Math.ceil(s);big=dur(c);if(s<=60){cls="warn";msg="Inklokken mag al, wordt "+hm(plan(i))}else msg="tot je ideale tijd";if(c===60||c===10)beep(i+"t"+c,700,.25)}
+   else if(s>-60){const c=Math.ceil(60+s);big="NU";cls="go";msg="Inklokken, nog "+c+" s zonder straf";if(s>-5)beep(i+"t0",1100,.7);if(c===10)beep(i+"tl",900,.4)}
    else{big="+"+dur(-s);const n=Math.floor(-s/60);cls="bad";msg=n+" min te laat, straf "+dur(n*S.late)}
   }else if(wacht(it)){big=s>0?dur(Math.ceil(s)):"+"+dur(-s);cls="";msg=s>0?"tot de voorziene start":"later dan voorzien";
   }else{
@@ -214,7 +214,7 @@ function tick(){
    <button class="main" data-a="door">${it?"Verder naar "+esc(it.name.split(" ")[0]):"Verder"}</button>
    <div class="info">Alle KP's samen: <b>${st(tot)}</b></div><button data-a="undo">Herstel: nog niet gefinisht</button></div></div>`}
   toonRest(i);
-  const n=$("#nog");if(n){const q=(msOf(plan(i))-t)/1000;n.textContent=q>60?"nog "+dur(Math.ceil(q-60))+" tot je mag inklokken":q>-60?"nu inklokken":Math.floor(-q/60)+" min te laat"}
+  const n=$("#nog");if(n){const q=(msOf(plan(i))-t)/1000;n.textContent=q>0?"nog "+dur(Math.ceil(q)):q>-60?"nu inklokken":Math.floor(-q/60)+" min te laat"}
   return}
  if(!it&&!F)F=leegF("nieuw");
  if(F){if(it&&F.mode==="nieuw"){F=null;sig=""}else{if(sig!=="form")formulier();return}}
@@ -302,7 +302,7 @@ function inst(){m.innerHTML=`<div class="set"><h2>Klok gelijkzetten</h2><p class
  <div class="row" style="margin-top:10px">${[[-1000,"−1 s"],[-100,"−0,1"],[100,"+0,1"],[1000,"+1 s"]].map(x=>`<button data-a="off" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
  <p class="row"><span>Verschil met telefoon: <b id="ofs"></b></span><button data-a="off0" style="flex:0 0 auto">Terug op 0</button></p></div>
  <div class="set"><h2>Regels van de rally</h2><label>Minuten van TC tot start van de proef<input type="number" inputmode="numeric" data-f="gap" value="${S.gap}"></label><div class="row"><label>Straf per min te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Straf per min te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement. De minuten tot de start gelden voor proeven die je daarna toevoegt.</p></div>
- <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.0 (31 december 2026)</p>`;showOff()}
+ <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.1 (31 december 2026)</p>`;showOff()}
 
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)});
 go("rit");tick();setInterval(tick,100);wake();
