@@ -50,7 +50,7 @@ h2{font-size:20px;margin:4px 0 8px}
 .rw.kp{border-left-color:var(--warn);font-weight:700}.rw.cur{background:#2d3643}.rw.dn{opacity:.55}.rw time{font-size:20px;font-weight:700;min-width:62px}.rw span{flex:1}.rw i{font-style:normal;color:var(--mut);font-size:15px;font-weight:400}
 .blok{background:var(--card);border-radius:12px;margin-bottom:12px;overflow:hidden}.bk{background:#1c3f94;padding:8px 12px;display:flex;justify-content:space-between;gap:8px}.bk .pen{color:#ffb3ad}.bk .ok{color:#7df0ab}
 .item h3{font-size:16px;margin:14px 0 0}.item h3+.row label{margin-top:4px}
-.kpn{padding:8px 12px 0;font-weight:700;color:var(--warn)}.vakken{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 10px}.vakken.drie{grid-template-columns:1fr 1fr 1.3fr}
+.kpn{padding:8px 12px 0;font-weight:700;color:var(--warn);display:flex;gap:10px;align-items:center}.kpn b{font-size:20px}.vakken{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 10px}.vakken.drie{grid-template-columns:1fr 1fr 1.3fr}
 .vak small{display:block;color:var(--mut);font-size:13px;margin-bottom:3px;white-space:nowrap}.vak b,.vak input{display:block;font-size:18px;font-weight:700;min-height:44px;line-height:42px;padding:0 8px;border:1px solid var(--line);border-radius:6px;font-family:inherit}.vak b{border-style:dashed}.vak.geel b,.vak.geel input{background:#ffe58a;color:#1c1400;border-color:#ffe58a}
 .km{white-space:nowrap;font-size:27px;font-weight:800;line-height:1.2}
 .form h2{margin-top:2px}.form h3{font-size:18px;margin:0}.keuze{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.keuze button{min-height:96px;font-size:21px;padding:0 8px}.keuze .heel{grid-column:1/-1}.doel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}.doel button:last-child{grid-column:1/-1}.doel button{min-height:50px;padding:0 4px;font-size:17px}.doel .tip{background:var(--warn);color:#1c1400;border-color:var(--warn)}.keuze .heel{grid-column:1/-1}.keuze .tip{background:var(--warn);color:#1c1400;border-color:var(--warn)}.gekozen{margin-bottom:12px}.gekozen b{font-size:24px;flex:2}
@@ -65,7 +65,7 @@ table{width:100%;border-collapse:collapse}th{color:var(--mut);font-size:14px;fon
 }
 .side{display:flex;flex-direction:column;gap:10px}
 .ft{display:grid;grid-template-columns:auto auto;gap:6px 18px;justify-content:center;align-items:baseline;margin-top:22px;text-align:left}.ft span{font-size:22px}.ft b{font-size:36px;line-height:1.2}
-.stap .nm{font-size:min(11.5vw,60px);font-weight:800;line-height:1.1;overflow-wrap:anywhere}.stap .tgt{font-size:24px;font-weight:600;margin-top:6px}.stap .tgt b{display:block;font-size:min(18vw,96px);font-weight:800;line-height:1.05;letter-spacing:-.02em}.stap .big{margin-top:12px;padding-top:8px;border-top:3px solid color-mix(in srgb,currentColor 35%,transparent)}
+.stap .nm{font-size:min(11.5vw,60px);font-weight:800;line-height:1.1;overflow-wrap:anywhere}.stap .nm.lang{font-size:min(8.2vw,44px)}.stap .tgt{font-size:24px;font-weight:600;margin-top:6px}.stap .tgt b{display:block;font-size:min(18vw,96px);font-weight:800;line-height:1.05;letter-spacing:-.02em}.stap .big{margin-top:12px;padding-top:8px;border-top:3px solid color-mix(in srgb,currentColor 35%,transparent)}
 .run{height:100%}.run .panel{flex:0 0 auto;min-height:0;height:auto;padding:12px 14px}.run .msg:empty{display:none}.run .side{flex:1;align-self:stretch}.run .main{flex:1;font-size:min(17vw,84px)}
 @media (orientation:landscape) and (max-height:500px){.stap .nm{font-size:26px}.stap .tgt{margin:0;font-size:18px}.panel.stap .tgt b{display:inline;font-size:36px}.stap .big{font-size:min(14vw,26vh);margin-top:4px;padding-top:2px}.run .panel,.run .side{height:100%}.run .main{font-size:min(8vw,72px)}.fin .panel{padding:8px 14px}.fin .big,.fin .big.lg{font-size:min(11vw,24vh)}.ft{margin-top:8px;gap:0 16px}.ft b{font-size:28px}.ft span{font-size:18px}}
 </style>
@@ -159,12 +159,13 @@ const viaKP=t=>t==="kp",uitT=t=>t==="ro"||t==="so";
 const doelVan=x=>({kp:"tc",pk:"po",rk:"ri",sk:"si"})[x.s]||x.s||(x.rg?"ro":x.sv?"so":"tc"); // ook punten uit versie 2.0 tot 2.6
 const soortVan=i=>{const d=doelVan(S.items[i]);return uitT(d)?d:S.items[i-1]&&S.items[i-1].type==="kp"?"kp":"tc"};
 let F=null;
-const leegF=mode=>({mode,t:"",d:"tc",u:"",min:"",km:"",naam:""});
+const leegF=mode=>({mode,t:"",d:"tc",u:"",min:"",km:"",naam:"",kpn:""});
 const stukNa=i=>{const k=S.items.findIndex((x,n)=>n>=Math.max(i,0)&&x.type==="tc");return k<0?null:S.items[k]};
 const tcNr=()=>F&&F.mode==="wijzig"&&(/^TC\s*\d+/i.exec(F.n0)||[])[0]||"TC"+(Math.max(0,...S.items.map(x=>+((/^TC\s*(\d+)/i.exec(x.name)||[])[1]||0)))+1);
 const kpNr=()=>"KP"+(S.items.filter(x=>x.type==="kp").length+1);
 const autoNaam=(t,d)=>uitT(t)?SOORT[t]:d==="tc"?tcNr():d==="kt"?tcNr()+" "+kpNr():DOEL[d]; // kt = de TC aan een KP
-const naarKP=()=>S.items.push({id:++S.n,type:"kp",name:kpNr(),allow:S.gap,len:null,km:null,act:null});
+const kpNaam=()=>(kpNr()+" "+(laatste().kpn||"")).trim(); // nummer plus de naam die bij de TC ervoor is ingevuld
+const naarKP=()=>S.items.push({id:++S.n,type:"kp",name:kpNaam(),allow:S.gap,len:null,km:null,act:null});
 // na een KP zonder vervolg (staart) of aan de TC van een KP ligt de keuze al vast
 const laatste=()=>S.items[S.items.length-1],staart=()=>laatste().type==="kp";
 const nieuwF=mode=>{const f=leegF(mode);if(staart()||doelVan(laatste())==="kt")f.t="kp";return f};
@@ -179,8 +180,8 @@ function formulier(){const i=cur(),w=F.mode==="wijzig",rust=uitT(F.t),waar=S.ite
  m.innerHTML=`<div class="form">${F.t&&F.mode!=="wijzig"?"":`<h2>${w?"Stuk wijzigen":F.mode==="vooraf"?"Volgend stuk na "+esc(waar.name):"Volgend stuk"}</h2>`}
  ${w?`<div class="row gekozen"><b>${F.t==="kp"?"Na de KP":SOORT[F.t]}</b></div>`:F.t?`<div class="row gekozen"><b>${staart()?"Na "+esc(waar.name):F.t==="kp"?"Na de KP":SOORT[F.t]}</b>${F.t==="kp"?"":'<button data-a="soort" data-s="">Terug</button>'}</div>`:`<div class="keuze">${["tc","ro","so"].map(k=>`<button data-a="soort" data-s="${k}" class="${k===tip?"tip":""} ${k==="tc"?"heel":""}">${SOORT[k]}</button>`).join("")}</div>`}
  ${F.t&&!rust?`<h3>Waar kom je aan?</h3><div class="doel">${Object.keys(DOEL).map(k=>`<button data-a="doel" data-d="${k}" class="${F.d===k?"tip":""}" aria-pressed="${F.d===k}">${k==="tc"?esc(F.d0==="tc"?F.n0:tcNr()):DOEL[k]}</button>`).join("")}</div>${F.d==="an"?`<div class="row" style="margin-bottom:12px"><label>Naam<input data-v="naam" value="${esc(F.naam)}" placeholder="bijvoorbeeld TC4A"></label></div>`:""}`:""}
- ${F.t?`<div class="set"><h3>${rust?"Duur":"Toegestane tijd"}</h3><div class="row"><label>Uur<input type="number" inputmode="numeric" min="0" data-v="u" value="${esc(F.u)}" placeholder="0"></label><label>Minuten<input type="number" inputmode="numeric" min="0" data-v="min" value="${esc(F.min)}"></label></div>
- ${rust?"":`<div class="row"><label>Afstand in km (mag leeg blijven)<input inputmode="decimal" data-v="km" value="${esc(F.km)}"></label></div>${viaKP(F.t)?'<p class="mut" style="margin:6px 0 0">De volledige afstand, met de KP erbij.</p>':""}`}
+ ${F.t?`<div class="set"><h3>${rust?"Duur":"Toegestane tijd"}</h3><div class="row"><label>Uur<input type="number" inputmode="numeric" min="0" data-v="u" value="${esc(F.u)}" placeholder="0"></label><label>Minuten<input type="number" inputmode="numeric" min="0" data-v="min" value="${esc(F.min)}"></label>${rust?"":`<label>Km<input inputmode="decimal" placeholder="–" data-v="km" value="${esc(F.km)}"></label>`}</div>${!rust&&F.d==="kt"?`<div class="row"><label>Naam van de KP (mag leeg)<input data-v="kpn" value="${esc(F.kpn)}" placeholder="bijvoorbeeld Büllingen" autocomplete="off"></label></div>`:""}
+ ${rust?"":`${viaKP(F.t)?'<p class="mut" style="margin:6px 0 0">De volledige afstand, met de KP erbij.</p>':""}`}
  <div id="vs" class="vs"></div></div><button class="main breed" data-a="ok">${w?"Bewaren":"Klaar"}</button>`:""}
  ${F.mode!=="nieuw"?`<div class="row" style="margin-top:10px"><button data-a="annul">Annuleren</button>${w&&!gestart(i)?'<button class="danger" data-a="weg">Stuk wissen</button>':""}</div>`:""}
  ${F.mode==="nieuw"&&!F.t?`<div class="side" style="margin-top:14px"><p class="mut" style="margin:0">Verkeerd ingeklokt? Verbeter het bij Tijden.</p></div>`:""}</div>`;
@@ -189,11 +190,11 @@ const gestart=i=>{const it=S.items[i];return !!it&&it.type==="tc"&&S.items[i-1]&
 function bewaar(){const a=minuten(),km=parseFloat(String(F.km).replace(",","."))||null,naam=F.naam.trim();
  if(!uitT(F.t)&&F.d==="an"&&!naam){alert("Vul een naam in.");return}
  if(!a){alert(uitT(F.t)?"Vul de duur in.":"Vul de toegestane tijd in.");return}
- if(F.mode==="wijzig"){const x=stukNa(cur());x.allow=a;x.km=km;if(!uitT(F.t)){if(F.d==="an")x.name=naam;else if(F.d!==F.d0)x.name=autoNaam(F.t,F.d);x.s=F.d;const k=S.items.indexOf(x)+1;if(F.d0==="kt"&&F.d!=="kt"&&S.items[k]&&k===S.items.length-1&&S.items[k].act==null)S.items.pop()}}
+ if(F.mode==="wijzig"){const x=stukNa(cur());x.allow=a;x.km=km;if(!uitT(F.t)){if(F.d==="an")x.name=naam;else if(F.d!==F.d0)x.name=autoNaam(F.t,F.d);x.s=F.d;x.kpn=F.d==="kt"?F.kpn.trim():"";const k=S.items.indexOf(x)+1;if(F.d0==="kt"&&F.d!=="kt"&&S.items[k]&&k===S.items.length-1&&S.items[k].act==null)S.items.pop();else if(F.d==="kt"&&S.items[k]&&S.items[k].type==="kp")S.items[k].name=(S.items[k].name.split(" ")[0]+" "+x.kpn).trim()}}
  else{const add=o=>S.items.push(Object.assign({id:++S.n,type:"tc",name:"",allow:0,len:null,km:null,act:null},o));
-  if(viaKP(F.t)&&!staart())add({type:"kp",name:kpNr(),allow:S.gap});
+  if(viaKP(F.t)&&!staart())add({type:"kp",name:kpNaam(),allow:S.gap});
   const n=!uitT(F.t)&&F.d==="an"?naam:autoNaam(F.t,F.d);
-  add({name:n,allow:a,km:uitT(F.t)?null:km,s:uitT(F.t)?F.t:F.d,rg:F.t==="ro",sv:F.t==="so"})}
+  add({name:n,allow:a,km:uitT(F.t)?null:km,s:uitT(F.t)?F.t:F.d,kpn:!uitT(F.t)&&F.d==="kt"?F.kpn.trim():"",rg:F.t==="ro",sv:F.t==="so"})}
  F=null;sig=""}
 m.addEventListener("input",e=>{const v=e.target.dataset.v;if(v&&F){F[v]=e.target.value;voorspel()}});
 function tick(){
@@ -228,9 +229,9 @@ function tick(){
  if(armed&&(!early||Date.now()>armed))armed=0;
  const ns=[i,running,pas,armed>0,it&&wacht(it),it?plan(i)+"/"+(it.fix!=null):"",i>0?S.items[i-1].act+"/"+S.items[i-1].res:""].join();
  if(ns!==sig){sig=ns;
-  if(running)m.innerHTML=`<div class="live run"><div class="panel" id="pan"><div class="nm">${esc(it.name)}, gestart om ${hm(plan(i))}</div><div class="big" id="big"></div><div class="msg" id="msg"></div></div><div class="side"><button class="main" data-a="fin">FINISH</button>${pas?'<button data-a="wacht">Start annuleren</button>':""}</div></div>`;
+  if(running)m.innerHTML=`<div class="live run"><div class="panel" id="pan"><div class="nm">${esc(it.name)}, start ${hm(plan(i))}</div><div class="big" id="big"></div><div class="msg" id="msg"></div></div><div class="side"><button class="main" data-a="fin">FINISH</button>${pas?'<button data-a="wacht">Start annuleren</button>':""}</div></div>`;
   else{const nx=S.items[i+1];
-   m.innerHTML=`<div class="live"><div class="panel stap" id="pan"><div class="nm">${esc(it.name)}</div>
+   m.innerHTML=`<div class="live"><div class="panel stap" id="pan"><div class="nm${it.name.length>12?" lang":""}">${esc(it.name)}</div>
    <div class="tgt">${wacht(it)?"Start voorzien om":it.type==="tc"?(it.rg||it.sv?"Vertrek om":"Inklokken om"):"Start om"} <b>${hm(plan(i))}</b></div>${it.shift?`<div class="msg">aangepast met ${it.shift>0?"+":"−"}${Math.abs(it.shift)} min</div>`:""}<div class="big" id="big"></div><div class="msg" id="msg"></div></div>
    <div class="side">${it.type==="tc"?`<button class="main" data-a="in">${armed?"TE VROEG! Tik nog eens":"INGEKLOKT"}</button>${it.rg?`<div class="info"><label>Vertrektijd van de organisatie<div class="row"><input type="time" id="nt" value="${hm(plan(i))}"><button data-a="zet">Instellen</button></div></label></div>`:""}`:wacht(it)?`<button class="main" data-a="nu">START om <span id="vm"></span></button><div class="mut" style="text-align:center">Tik in de minuut voor je start. De chrono begint op de volgende volle minuut.</div>`:
     `<button data-a="wacht">Start annuleren</button>`}
@@ -253,7 +254,7 @@ m.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return
   if(a==="ok"){bewaar();save();tick();m.scrollTop=0;return}
   if(a==="annul"){F=null;sig="";tick();return}
   if(a==="vooraf"){F=nieuwF("vooraf");formulier();m.scrollTop=0;return}
-  if(a==="wijzig"){const x=stukNa(i);F={mode:"wijzig",t:soortVan(S.items.indexOf(x)),u:String(Math.floor(x.allow/60)),min:String(x.allow%60),km:kmv(x.km),naam:x.name,n0:x.name,d:doelVan(x),d0:doelVan(x)};formulier();m.scrollTop=0;return}
+  if(a==="wijzig"){const x=stukNa(i);F={mode:"wijzig",t:soortVan(S.items.indexOf(x)),u:String(Math.floor(x.allow/60)),min:String(x.allow%60),km:kmv(x.km),naam:x.name,n0:x.name,kpn:x.kpn||"",d:doelVan(x),d0:doelVan(x)};formulier();m.scrollTop=0;return}
   if(a==="weg"){if(!confirm("Dit stuk wissen?"))return;const e=S.items.indexOf(stukNa(i));S.items.splice(i,e-i+1);F=null;sig=""}
   if(a==="start0"){S.start=null;sig=""}
   if(a==="zet0"){const q=$("#s0").value.split(":");if(q.length<2)return;S.start=+q[0]*60+ +q[1];save();sig="";tick();return}
@@ -274,6 +275,7 @@ m.addEventListener("focusin",e=>{if(e.target.matches("input[type=number],input[i
 m.addEventListener("change",e=>{const x=e.target,f=x.dataset.f;if(!f)return;const i=+x.dataset.i,it=S.items[i],v=Math.max(0,parseInt(x.value)||0);
  if(f==="gap")S.gap=v;
  if(f==="late")S.late=v;if(f==="early")S.early=v;
+ if(f==="kpn")it.name=(it.name.split(" ")[0]+" "+x.value.trim()).trim();
  if(f==="kst"&&x.value){const q=x.value.split(":"),n=+q[0]*60+ +q[1],e=it.res-(mod(n-it.act+720,DAY)-720)*6e4;if(e>0){it.res=e;it.act=n;it.fix=n}else alert("De start moet voor de finish liggen.")}
  if(f==="kfin"){const c=cijf(x.value).padEnd(7,"0"),h=+c.slice(0,2),mi=+c.slice(2,4),se=+c.slice(4,6);
   const e=mod((h*3600+mi*60+se)*10+ +c[6]-it.act*600,DAY*600)*100;
@@ -296,7 +298,7 @@ function kaart(){let u="",vorig=null;
   if(!van||(!done(van)&&!done(p)))return;
   const weet=p.act!=null;
   u+=`<div class="blok"><div class="bk"><b>${esc(van.name)} → ${esc(it.name)}</b>${oordeel}</div>`+
-  (kp?`<div class="kpn">${esc(kp.name)}${kp.len?", "+kms(kp.len):""}</div><div class="vakken">${vak("Voorziene start",tb(hm(mod(target(i-1)+(kp.shift||0),DAY))))}${vak("Echte start",kp.res!=null?`<input type="time" data-f="kst" data-i="${i-1}" value="${hm(kp.act)}">`:tb(kp.fix!=null?hm(kp.fix):""))}${vak("Finish (u m s 1/10)",kp.res!=null?`<input inputmode="numeric" data-f="kfin" data-i="${i-1}" value="${finUur(kp)}">`:tb(""))}${vak("Tijd van de proef",kp.res!=null?`<input inputmode="numeric" data-f="kres" data-i="${i-1}" value="${st(kp.res)}">`:tb(""),"geel")}</div>`:"")+
+  (kp?`<label class="kpn"><b>${esc(kp.name.split(" ")[0])}</b><input data-f="kpn" data-i="${i-1}" value="${esc(kp.name.split(" ").slice(1).join(" "))}" placeholder="naam van de KP" autocomplete="off"></label><div class="vakken">${vak("Voorziene start",tb(hm(mod(target(i-1)+(kp.shift||0),DAY))))}${vak("Echte start",kp.res!=null?`<input type="time" data-f="kst" data-i="${i-1}" value="${hm(kp.act)}">`:tb(kp.fix!=null?hm(kp.fix):""))}${vak("Finish (u m s 1/10)",kp.res!=null?`<input inputmode="numeric" data-f="kfin" data-i="${i-1}" value="${finUur(kp)}">`:tb(""))}${vak("Tijd van de proef",kp.res!=null?`<input inputmode="numeric" data-f="kres" data-i="${i-1}" value="${st(kp.res)}">`:tb(""),"geel")}</div>`:"")+
   `<div class="vakken drie">${vak("Toegestaan",tb(hd(it.allow)))}${vak("Moet om",tb(weet||it.fix!=null?hm(plan(i)):""),"geel")}${vak("Ingeklokt",inkl(i))}</div></div>`});
  return `<h2>Tijdenkaart</h2>`+u}
 function tijden(){let a=0,b=0;S.items.forEach((it,i)=>{if(it.res!=null)a+=Math.floor(it.res/100)*100;b+=pen(i)});
@@ -313,7 +315,7 @@ function inst(){m.innerHTML=`<div class="set"><h2>Klok gelijkzetten</h2><p class
  <div class="row" style="margin-top:10px">${[[-1000,"−1 s"],[-100,"−0,1"],[100,"+0,1"],[1000,"+1 s"]].map(x=>`<button data-a="off" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
  <p class="row"><span>Verschil met telefoon: <b id="ofs"></b></span><button data-a="off0" style="flex:0 0 auto">Terug op 0</button></p></div>
  <div class="set"><h2>Regels van de rally</h2><label>Minuten van TC tot start van de proef<input type="number" inputmode="numeric" data-f="gap" value="${S.gap}"></label><div class="row"><label>Straf per min te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Straf per min te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement. De minuten tot de start gelden voor proeven die je daarna toevoegt.</p></div>
- <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.11 (31 december 2026)</p>`;showOff()}
+ <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.12 (31 december 2026)</p>`;showOff()}
 
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)});
 go("rit");tick();setInterval(tick,100);wake();
