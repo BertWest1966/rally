@@ -53,7 +53,7 @@ h2{font-size:20px;margin:4px 0 8px}
 .kpn{padding:8px 12px 0;font-weight:700;color:var(--warn)}.vakken{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 10px}.vakken.drie{grid-template-columns:1fr 1fr 1.3fr}
 .vak small{display:block;color:var(--mut);font-size:13px;margin-bottom:3px;white-space:nowrap}.vak b,.vak input{display:block;font-size:18px;font-weight:700;min-height:44px;line-height:42px;padding:0 8px;border:1px solid var(--line);border-radius:6px;font-family:inherit}.vak b{border-style:dashed}.vak.geel b,.vak.geel input{background:#ffe58a;color:#1c1400;border-color:#ffe58a}
 .km{white-space:nowrap;font-size:27px;font-weight:800;line-height:1.2}
-.form h2{margin-top:2px}.form h3{font-size:18px;margin:0}.keuze{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.keuze button{min-height:66px;font-size:19px}.keuze .heel{grid-column:1/-1}.keuze .tip{background:var(--warn);color:#1c1400;border-color:var(--warn)}.gekozen{margin-bottom:12px}.gekozen b{font-size:24px;flex:2}
+.form h2{margin-top:2px}.form h3{font-size:18px;margin:0}.keuze{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.keuze{gap:8px}.keuze button{min-height:58px;font-size:18px;padding:0 6px}.keuze .heel{grid-column:1/-1}.keuze .tip{background:var(--warn);color:#1c1400;border-color:var(--warn)}.gekozen{margin-bottom:12px}.gekozen b{font-size:24px;flex:2}
 .form .set input{font-size:24px;min-height:56px}.breed{width:100%}.vs{min-height:26px;margin-top:10px;font-size:19px;font-weight:700}.groot{font-size:34px;min-height:70px;margin:18px auto 0;max-width:240px;text-align:center}
 table{width:100%;border-collapse:collapse}th{color:var(--mut);font-size:14px;font-weight:500}td,th{text-align:right;padding:7px 0 7px 8px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left;padding-left:0}
 .side>button:not(.main){min-height:52px}
@@ -158,8 +158,8 @@ function startScherm(){if(tab!=="rit"||sig==="start")return;sig="start";
  m.innerHTML=`<div class="live"><div class="panel"><div class="nm">Nieuwe rally</div><div class="msg">Op welk uur moet je vertrekken aan TC0?</div><input type="time" id="s0" aria-label="Starttijd aan TC0" class="groot"></div><div class="side"><button class="main" data-a="zet0">Beginnen</button></div></div>`}
 
 /* een stuk = van de TC waar je staat naar de volgende. F = het formulier dat open staat */
-const SOORT={tc:"Naar TC",kp:"Naar TC via KP",po:"Naar podium",pk:"Podium via KP",ri:"Regroup IN",ro:"Regroup OUT",si:"Service IN",so:"Service OUT",fu:"Naar fuel"};
-const viaKP=t=>t==="kp"||t==="pk",uitT=t=>t==="ro"||t==="so",vast=t=>({po:"Podium",pk:"Podium",ri:"Regroup IN",ro:"Regroup OUT",si:"Service IN",so:"Service OUT",fu:"Fuel"})[t];
+const SOORT={tc:"Naar TC",kp:"Naar TC via KP",po:"Naar podium",pk:"Podium via KP",ri:"Regroup IN",rk:"Regroup IN via KP",si:"Service IN",sk:"Service IN via KP",ro:"Regroup OUT",so:"Service OUT",fu:"Naar fuel"};
+const viaKP=t=>["kp","pk","rk","sk"].includes(t),uitT=t=>t==="ro"||t==="so",vast=t=>({po:"Podium",pk:"Podium",ri:"Regroup IN",rk:"Regroup IN",sk:"Service IN",ro:"Regroup OUT",si:"Service IN",so:"Service OUT",fu:"Fuel"})[t];
 const soortVan=i=>{const x=S.items[i];return x.s||(x.rg?"ro":x.sv?"so":S.items[i-1]&&S.items[i-1].type==="kp"?"kp":"tc")};
 let F=null;
 const leegF=mode=>({mode,t:"",u:"",min:"",km:"",naam:""});
@@ -172,7 +172,7 @@ function voorspel(){const e=$("#vs");if(!e)return;const a=minuten();if(!a||!F.t)
  const L=F.mode==="wijzig"?S.items.indexOf(stukNa(cur()))-1:S.items.length-1,p=S.items[L];
  e.textContent=p.type==="kp"&&p.act==null?"":(uitT(F.t)?"Vertrek om ":"Inklokken om ")+hm((p.act!=null?p.act:plan(L))+a)}
 function formulier(){const i=cur(),w=F.mode==="wijzig",rust=uitT(F.t),waar=S.items[S.items.length-1];
- const tip={ri:"ro",si:"so"}[soortVan(S.items.length-1)]; // na IN volgt normaal OUT
+ const tip={ri:"ro",rk:"ro",si:"so",sk:"so"}[soortVan(S.items.length-1)]; // na IN volgt normaal OUT
  sig="form";
  m.innerHTML=`<div class="form"><h2>${w?"Stuk wijzigen":F.mode==="vooraf"?"Volgend stuk na "+esc(waar.name):"Volgend stuk"}</h2>
  ${w?`<p class="mut">${SOORT[F.t]}</p>`:F.t?`<div class="row gekozen"><b>${SOORT[F.t]}</b><button data-a="soort" data-s="">Andere keuze</button></div>`:`<div class="keuze">${Object.keys(SOORT).map(k=>`<button data-a="soort" data-s="${k}" class="${k==="fu"?"heel":""} ${k===tip?"tip":""}">${SOORT[k]}</button>`).join("")}</div>`}
@@ -304,7 +304,7 @@ function inst(){m.innerHTML=`<div class="set"><h2>Klok gelijkzetten</h2><p class
  <div class="row" style="margin-top:10px">${[[-1000,"−1 s"],[-100,"−0,1"],[100,"+0,1"],[1000,"+1 s"]].map(x=>`<button data-a="off" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
  <p class="row"><span>Verschil met telefoon: <b id="ofs"></b></span><button data-a="off0" style="flex:0 0 auto">Terug op 0</button></p></div>
  <div class="set"><h2>Regels van de rally</h2><label>Minuten van TC tot start van de proef<input type="number" inputmode="numeric" data-f="gap" value="${S.gap}"></label><div class="row"><label>Straf per min te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Straf per min te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement. De minuten tot de start gelden voor proeven die je daarna toevoegt.</p></div>
- <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.5 (31 december 2026)</p>`;showOff()}
+ <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.6 (31 december 2026)</p>`;showOff()}
 
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)});
 go("rit");tick();setInterval(tick,100);wake();
