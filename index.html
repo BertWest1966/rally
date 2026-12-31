@@ -64,8 +64,9 @@ table{width:100%;border-collapse:collapse}th{color:var(--mut);font-size:14px;fon
  .live{display:grid;grid-template-columns:3fr 2fr}.panel{min-height:0;height:calc(100dvh - 118px);position:sticky;top:0}.live{align-items:start}.big{font-size:min(15vw,32vh)}.big.lg{font-size:min(12vw,30vh)}.side{align-self:center}.sub{display:none}.panel .tgt b{font-size:28px}
 }
 .side{display:flex;flex-direction:column;gap:10px}
+.ft{display:grid;grid-template-columns:auto auto;gap:6px 18px;justify-content:center;align-items:baseline;margin-top:22px;text-align:left}.ft span{font-size:22px}.ft b{font-size:36px;line-height:1.2}
 .run{height:100%}.run .panel{flex:0 0 auto;min-height:0;height:auto;padding:12px 14px}.run .msg:empty{display:none}.run .side{flex:1;align-self:stretch}.run .main{flex:1;font-size:min(17vw,84px)}
-@media (orientation:landscape) and (max-height:500px){.run .panel,.run .side{height:100%}.run .main{font-size:min(8vw,72px)}}
+@media (orientation:landscape) and (max-height:500px){.run .panel,.run .side{height:100%}.run .main{font-size:min(8vw,72px)}.fin .panel{padding:8px 14px}.fin .big,.fin .big.lg{font-size:min(11vw,24vh)}.ft{margin-top:8px;gap:0 16px}.ft b{font-size:28px}.ft span{font-size:18px}}
 </style>
 </head>
 <body>
@@ -209,14 +210,10 @@ function tick(){
  if(tab!=="rit")return;
  const fi=(i<0?S.items.length:i)-1,fk=S.items[fi];
  if(S.toon&&fk&&fk.id===S.toon&&fk.res!=null){
-  const ns="fin"+fk.id+"/"+fk.res+"/"+i;
-  if(ns!==sig){sig=ns;const tot=S.items.reduce((a,x)=>a+(x.res!=null?Math.floor(x.res/100)*100:0),0);
-   m.innerHTML=`<div class="live"><div class="panel go"><div class="nm">Finish ${esc(fk.name)}</div><div class="tgt sub">Tijd van de proef</div><div class="big ${st(fk.res).length>6?"lg":""}">${st(fk.res)}</div><div class="tgt" style="padding-top:8px">Finish om <b>${finUur(fk)}</b></div><div class="msg">Start om ${hm(fk.act)}:00</div></div>
-   <div class="side">${it?`<div class="info" style="text-align:center">${esc(it.name)} om<div style="font-size:34px;font-weight:800;line-height:1.2">${hm(plan(i))}</div><span id="nog"></span>${it.km?'<div class="km rest"></div>':""}</div>`:""}
-   <button class="main" data-a="door">${it?"Verder naar "+esc(it.name.split(" ")[0]):"Verder"}</button>
-   <div class="info">Alle KP's samen: <b>${st(tot)}</b></div><button data-a="undo">Herstel: nog niet gefinisht</button></div></div>`}
-  toonRest(i);
-  const n=$("#nog");if(n){const q=(msOf(plan(i))-t)/1000;n.textContent=q>0?"nog "+dur(Math.ceil(q)):q>-60?"nu inklokken":Math.floor(-q/60)+" min te laat"}
+  const ns="fin"+fk.id+"/"+fk.res;
+  if(ns!==sig){sig=ns;
+   m.innerHTML=`<div class="live fin"><div class="panel go"><div class="nm">${esc(fk.name)}</div><div class="big ${st(fk.res).length>6?"lg":""}">${st(fk.res)}</div><div class="ft"><span>Finish</span><b>${finUur(fk)}</b><span>Start</span><b>${hm(fk.act)}:00</b></div></div>
+   <div class="side"><button class="main" data-a="door">Verder</button><button data-a="undo">Herstel: nog niet gefinisht</button></div></div>`}
   return}
  if(!it&&!F)F=leegF("nieuw");
  if(F){if(it&&F.mode==="nieuw"){F=null;sig=""}else{if(sig!=="form")formulier();return}}
@@ -304,7 +301,7 @@ function inst(){m.innerHTML=`<div class="set"><h2>Klok gelijkzetten</h2><p class
  <div class="row" style="margin-top:10px">${[[-1000,"−1 s"],[-100,"−0,1"],[100,"+0,1"],[1000,"+1 s"]].map(x=>`<button data-a="off" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
  <p class="row"><span>Verschil met telefoon: <b id="ofs"></b></span><button data-a="off0" style="flex:0 0 auto">Terug op 0</button></p></div>
  <div class="set"><h2>Regels van de rally</h2><label>Minuten van TC tot start van de proef<input type="number" inputmode="numeric" data-f="gap" value="${S.gap}"></label><div class="row"><label>Straf per min te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Straf per min te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement. De minuten tot de start gelden voor proeven die je daarna toevoegt.</p></div>
- <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.3 (31 december 2026)</p>`;showOff()}
+ <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.4 (31 december 2026)</p>`;showOff()}
 
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)});
 go("rit");tick();setInterval(tick,100);wake();
