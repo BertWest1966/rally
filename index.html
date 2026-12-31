@@ -55,6 +55,7 @@ h2{font-size:20px;margin:4px 0 8px}
 .km{white-space:nowrap;font-size:27px;font-weight:800;line-height:1.2}
 .form h2{margin-top:2px}.form h3{font-size:18px;margin:0}.keuze{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.keuze button{min-height:96px;font-size:21px;padding:0 8px}.keuze .heel{grid-column:1/-1}.doel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}.doel button:last-child{grid-column:1/-1}.doel button{min-height:50px;padding:0 4px;font-size:17px}.doel .tip{background:var(--warn);color:#1c1400;border-color:var(--warn)}.keuze .heel{grid-column:1/-1}.keuze .tip{background:var(--warn);color:#1c1400;border-color:var(--warn)}.gekozen{margin-bottom:12px}.gekozen b{font-size:24px;flex:2}
 .rn{display:block;width:100%;max-width:320px;margin:16px auto 10px;text-align:left;color:var(--mut);font-size:15px}.arch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.arch small{color:var(--mut)}
+.kies{display:flex;width:100%;align-items:center;gap:16px;min-height:92px;margin-bottom:12px;text-align:left}.kies b{font-size:38px}.kies span{font-size:18px}.kies:not(.straf){background:#fff;color:#000}.kies.straf{border-color:var(--bad)}
 .tkop{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.tkop button{min-height:40px;font-size:16px}.tkop .tip{background:var(--warn);color:#1c1400;border-color:var(--warn)}
 .form .set input{font-size:24px;min-height:50px}.form .set label{margin-top:4px}.form .set{padding:10px 12px}.breed{width:100%;min-height:76px}.gekozen button{flex:0 0 90px}.vs{min-height:24px;margin-top:8px;font-size:18px;font-weight:700}.groot{font-size:34px;min-height:70px;margin:18px auto 0;max-width:240px;text-align:center}
 table{width:100%;border-collapse:collapse}th{color:var(--mut);font-size:14px;font-weight:500}td,th{text-align:right;padding:7px 0 7px 8px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left;padding-left:0}
@@ -149,7 +150,7 @@ function gps(on){if(!navigator.geolocation)return;
  },e=>{gpsTxt=e.code===1?"gps niet toegelaten":"geen gps"},{enableHighAccuracy:true,maximumAge:0,timeout:15000})}
  else if(!on&&watch!=null){navigator.geolocation.clearWatch(watch);watch=null;last=null;gpsTxt=""}}
 
-let tab="rit",sig="",armed=0;
+let tab="rit",sig="";
 function go(t){tab=t;sig="";document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
  if(t==="tijden")tijden();else if(t==="inst")inst();else tick();m.scrollTop=0}
 
@@ -227,7 +228,7 @@ function tick(){
  if(it){const T=it.type==="kp"?startMs(i):msOf(plan(i)),s=(T-t)/1000;
   if(it.type==="tc"){
    // aftellen naar de ideale tijd; geel vanaf de minuut ervoor (inklokken mag al, op de kaart komt de ideale tijd), groen in de ideale minuut
-   if(s>0){const c=Math.ceil(s);big=dur(c);if(s<=60){cls="warn";msg="Inklokken mag al, wordt "+hm(plan(i))}else if(it.free){cls="warn";msg="Vroeger mag, wordt "+hm(plan(i))}else msg="tot je ideale tijd";if(c===60||c===10)beep(i+"t"+c,700,.25)}
+   if(s>0){const c=Math.ceil(s);big=dur(c);if(s<=60){cls="warn";msg="Inklokken mag al, wordt "+hm(plan(i))}else if(it.free){cls="warn";msg="Vroeger inklokken mag"}else msg="tot je ideale tijd";if(c===60||c===10)beep(i+"t"+c,700,.25)}
    else if(s>-60){const c=Math.ceil(60+s);big="NU";cls="go";msg="Inklokken, nog "+c+" s zonder straf";if(s>-5)beep(i+"t0",1100,.7);if(c===10)beep(i+"tl",900,.4)}
    else{big="+"+dur(-s);const n=Math.floor(-s/60);cls="bad";msg=n+" min te laat, straf "+dur(n*S.late)}
   }else if(wacht(it)){big=s>0?dur(Math.ceil(s)):"+"+dur(-s);cls="";msg=s>0?"tot de voorziene start":"later dan voorzien";
@@ -247,27 +248,39 @@ function tick(){
  if(!it&&!F&&doelVan(laatste())==="kt"&&!staart()){naarKP();save();tick();return} // ingeklokt aan een KP: meteen naar de start
  if(!it&&!F)F=nieuwF("nieuw");
  if(F){if(it&&F.mode==="nieuw"){F=null;sig=""}else{if(sig!=="form")formulier();return}}
- const early=it&&it.type==="tc"&&!it.free&&msOf(plan(i))-6e4>t;
- if(armed&&(!early||Date.now()>armed))armed=0;
- const ns=[i,running,pas,armed>0,it&&wacht(it),it?plan(i)+"/"+(it.fix!=null):"",i>0?S.items[i-1].act+"/"+S.items[i-1].res:""].join();
+ if(vroeg!=null){if(it&&it.type==="tc"){vroegScherm(i);return}vroeg=null}
+ const ns=[i,running,pas,it&&wacht(it),it?plan(i)+"/"+(it.fix!=null):"",i>0?S.items[i-1].act+"/"+S.items[i-1].res:""].join();
  if(ns!==sig){sig=ns;
   if(running)m.innerHTML=`<div class="live run"><div class="panel" id="pan"><div class="nm">${esc(it.name)}, start ${hm(plan(i))}</div><div class="big" id="big"></div><div class="msg" id="msg"></div></div><div class="side"><button class="main" data-a="fin">FINISH</button>${pas?'<button data-a="wacht">Start annuleren</button>':""}</div></div>`;
   else{const nx=S.items[i+1];
    m.innerHTML=`<div class="live"><div class="panel stap" id="pan"><div class="nm${it.name.length>12?" lang":""}">${esc(it.name)}</div>
    <div class="tgt">${wacht(it)?"Start voorzien om":it.type==="tc"?(it.rg||it.sv?"Vertrek om":"Inklokken om"):"Start om"} <b>${hm(plan(i))}</b></div>${it.shift?`<div class="msg">aangepast met ${it.shift>0?"+":"−"}${Math.abs(it.shift)} min</div>`:""}<div class="big" id="big"></div><div class="msg" id="msg"></div></div>
-   <div class="side">${it.type==="tc"?`<button class="main" data-a="in">${armed?"TE VROEG! Tik nog eens":"INGEKLOKT"}</button>${it.rg?`<div class="info"><label>Vertrektijd van de organisatie<div class="row"><input type="time" id="nt" value="${hm(plan(i))}"><button data-a="zet">Instellen</button></div></label></div>`:""}`:wacht(it)?`<button class="main" data-a="nu">START om <span id="vm"></span></button><div class="mut" style="text-align:center">Tik in de minuut voor je start. De chrono begint op de volgende volle minuut.</div>`:
+   <div class="side">${it.type==="tc"?`<button class="main" data-a="in">INGEKLOKT</button>${it.rg?`<div class="info"><label>Vertrektijd van de organisatie<div class="row"><input type="time" id="nt" value="${hm(plan(i))}"><button data-a="zet">Instellen</button></div></label></div>`:""}`:wacht(it)?`<button class="main" data-a="nu">START om <span id="vm"></span></button><div class="mut" style="text-align:center">Tik in de minuut voor je start. De chrono begint op de volgende volle minuut.</div>`:
     `<button data-a="wacht">Start annuleren</button>`}
    ${legs(it)}${nx?`<div class="info">Daarna: ${esc(nx.name)} ${wacht(it)?`<b>${hd(nx.allow)}</b> na de start`:`om <b>${hm(plan(i+1))}</b>`}${nx.type==="kp"&&nx.len?", "+kms(nx.len):""}${nx.type==="tc"&&it.type==="kp"&&nx.km?", "+kms(nx.km)+" vanaf "+esc(code(S.items[i-1]))+' <b class="rest"></b>':""}${nx.note?`<br><b class="fuel">⛽ ${esc(nx.note)}</b>`:""}</div>`:""}
    <div class="row">${i>0?(stukNa(i)?'<button data-a="wijzig">Stuk wijzigen</button>':""):'<button data-a="start0">Starttijd wijzigen</button>'}${!stukNa(i)||stukNa(i)===laatste()?'<button data-a="vooraf">Volgend stuk invullen</button>':""}</div></div></div>`}}
  if(it){$("#pan").className="panel "+cls+(running?"":" stap");$("#big").textContent=big;$("#big").className="big"+(big.length>7?" xl":big.length>6?" lg":"");$("#msg").textContent=msg;toonRest(i);const v=$("#vm");if(v)v.textContent=hm(minOf(volg()))}
 }
+function klokIn(i,min){const it=S.items[i];it.act=min;vroeg=null;S.legOud=S.leg||0;S.leg=0;if(i===0&&!S.datum)S.datum=vandaag()}
+// te vroeg aan een TC: de official beslist, dus vragen welk uur hij opschreef. vroeg = de minuut waarop op INGEKLOKT getikt is
+let vroeg=null;
+function vroegScherm(i){const s="vroeg"+i+"/"+vroeg;if(sig===s)return;sig=s;const it=S.items[i],T=plan(i),d=mod(T-vroeg,DAY);
+ m.innerHTML=`<div class="form"><h2>${esc(it.name)}: ${d} min te vroeg</h2><p style="font-size:20px;margin:0 0 14px">Welk uur staat er op je kaart?</p>
+ <button class="kies" data-a="vr1"><b>${hm(T)}</b><span>Ideale tijd, geen straf</span></button>
+ <button class="kies" data-a="vr2"><b>${hm(vroeg)}</b><span>Huidige tijd, geen straf</span></button>
+ <button class="kies straf" data-a="vr3"><b>${hm(vroeg)}</b><span>Huidige tijd, met ${dur(d*S.early)} straf</span></button>
+ <button data-a="vr0" style="width:100%;margin-top:6px">Terug, nog niet ingeklokt</button></div>`}
 // laatste stap terugdraaien: inklokking of finish
 function herstel(){const i=cur(),it=S.items[i],p=S.items[(i<0?S.items.length:i)-1];if(!p)return;p.act=null;delete p.res;S.toon=0;
  if(p.type==="tc"){if(it)wis(it);S.leg=(S.legOud||0)+(S.leg||0);S.legOud=0}
  if(F&&F.mode==="nieuw")F=null}
 m.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=cur(),it=S.items[i],p=S.items[(i<0?S.items.length:i)-1];
  if(tab==="rit"){
-  if(a==="in"){if(!it.free&&msOf(plan(i))-6e4>now()&&!armed)armed=Date.now()+4000;else{armed=0;const q=msOf(plan(i))-now();it.act=q>0&&(q<=6e4||it.free)?plan(i):minOf(now());S.legOud=S.leg||0;S.leg=0;if(i===0&&!S.datum)S.datum=vandaag()}}
+  if(a==="in"){if(msOf(plan(i))-6e4>now())vroeg=minOf(now());else klokIn(i,now()<msOf(plan(i))?plan(i):minOf(now()))}
+  if(a==="vr1")klokIn(i,plan(i));
+  if(a==="vr2"){it.free=true;klokIn(i,vroeg)}
+  if(a==="vr3"){it.free=false;klokIn(i,vroeg)}
+  if(a==="vr0")vroeg=null;
   if(a==="fin"){it.act=plan(i);it.res=Math.max(0,now()-startMs(i));S.toon=it.id}
   if(a==="door")S.toon=0;
   if(a==="wacht"){if(now()-startMs(i)>0&&!confirm("De chrono loopt al. Start annuleren?"))return;wis(it)}
@@ -344,7 +357,7 @@ function inst(){m.innerHTML=`<div class="set"><h2>Klok gelijkzetten</h2><p class
  <p class="row"><span>Verschil met telefoon: <b id="ofs"></b></span><button data-a="off0" style="flex:0 0 auto">Terug op 0</button></p></div>
  <div class="set"><h2>Nummering van de TC's</h2><div class="keuze" style="margin:0">${[["cijfer","TC1, TC2, TC3"],["letter","TC1, TC1A, TC2"]].map(x=>`<button data-a="num" data-n="${x[0]}" class="${S.num===x[0]?"tip":""}" aria-pressed="${S.num===x[0]}" style="min-height:60px;font-size:18px">${x[1]}</button>`).join("")}</div><p class="mut">${S.num==="letter"?"De TC aan een KP krijgt het nummer van die KP. De TC's erna krijgen een letter: TC4A, TC4B.":"De app telt gewoon door bij elke TC."}</p></div>
  <div class="set"><h2>Regels van de rally</h2><label>Minuten van TC tot start van de proef<input type="number" inputmode="numeric" data-f="gap" value="${S.gap}"></label><div class="row"><label>Straf per min te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Straf per min te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement. De minuten tot de start gelden voor proeven die je daarna toevoegt.</p></div>
- <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button style="width:100%;margin-bottom:12px" data-a="wipe">Nieuwe rally</button>${archief().length?`<div class="set"><h2>Vorige rally's</h2>${archief().map((x,k)=>`<div class="arch"><span><b>${esc(x.naam||"Zonder naam")}</b><br><small>${datumNl(x.datum)}, ${x.items.filter(y=>y.res!=null).length} KP's</small></span><button class="danger" data-a="awis" data-k="${k}">Wissen</button></div>`).join("")}</div>`:""}<p class="mut">Rallytijden versie 2.15 (31 december 2026)</p>`;showOff()}
+ <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button style="width:100%;margin-bottom:12px" data-a="wipe">Nieuwe rally</button>${archief().length?`<div class="set"><h2>Vorige rally's</h2>${archief().map((x,k)=>`<div class="arch"><span><b>${esc(x.naam||"Zonder naam")}</b><br><small>${datumNl(x.datum)}, ${x.items.filter(y=>y.res!=null).length} KP's</small></span><button class="danger" data-a="awis" data-k="${k}">Wissen</button></div>`).join("")}</div>`:""}<p class="mut">Rallytijden versie 2.16 (31 december 2026)</p>`;showOff()}
 
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)});
 nummer(S.items);go("rit");tick();setInterval(tick,100);wake();
