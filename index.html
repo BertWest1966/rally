@@ -23,7 +23,7 @@ nav button.on{color:#fff;border-top-color:var(--warn);font-weight:700}
 button{font:inherit;font-weight:600;color:#fff;background:#2a313b;border:1px solid var(--line);border-radius:10px;min-height:48px;padding:0 14px}
 button:active{filter:brightness(1.35)}
 button:disabled{opacity:.35}
-input,select{font:inherit;font-size:18px;color:#fff;background:#0b0d10;border:1px solid var(--line);border-radius:8px;min-height:46px;padding:0 10px;width:100%}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0}input,select{font:inherit;font-size:18px;color:#fff;background:#0b0d10;border:1px solid var(--line);border-radius:8px;min-height:46px;padding:0 10px;width:100%}
 .live{display:flex;flex-direction:column;gap:12px;min-height:100%}
 .panel{flex:1;border-radius:14px;background:var(--card);padding:14px;display:flex;flex-direction:column;justify-content:center;text-align:center;min-height:250px}
 .panel.go{background:var(--go);color:#04160b}.panel.warn{background:var(--warn);color:#1c1400}.panel.bad{background:#b3170d}
@@ -54,6 +54,7 @@ h2{font-size:20px;margin:4px 0 8px}
 .vak small{display:block;color:var(--mut);font-size:13px;margin-bottom:3px;white-space:nowrap}.vak b,.vak input{display:block;font-size:18px;font-weight:700;min-height:44px;line-height:42px;padding:0 8px;border:1px solid var(--line);border-radius:6px;font-family:inherit}.vak b{border-style:dashed}.vak.geel b,.vak.geel input{background:#ffe58a;color:#1c1400;border-color:#ffe58a}
 .km{white-space:nowrap;font-size:27px;font-weight:800;line-height:1.2}
 .form h2{margin-top:2px}.form h3{font-size:18px;margin:0}.keuze{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.keuze button{min-height:96px;font-size:21px;padding:0 8px}.keuze .heel{grid-column:1/-1}.doel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}.doel button:last-child{grid-column:1/-1}.doel button{min-height:50px;padding:0 4px;font-size:17px}.doel .tip{background:var(--warn);color:#1c1400;border-color:var(--warn)}.keuze .heel{grid-column:1/-1}.keuze .tip{background:var(--warn);color:#1c1400;border-color:var(--warn)}.gekozen{margin-bottom:12px}.gekozen b{font-size:24px;flex:2}
+.rn{display:block;width:100%;max-width:320px;margin:16px auto 10px;text-align:left;color:var(--mut);font-size:15px}.arch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.arch small{color:var(--mut)}
 .tkop{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.tkop button{min-height:40px;font-size:16px}.tkop .tip{background:var(--warn);color:#1c1400;border-color:var(--warn)}
 .form .set input{font-size:24px;min-height:50px}.form .set label{margin-top:4px}.form .set{padding:10px 12px}.breed{width:100%;min-height:76px}.gekozen button{flex:0 0 90px}.vs{min-height:24px;margin-top:8px;font-size:18px;font-weight:700}.groot{font-size:34px;min-height:70px;margin:18px auto 0;max-width:240px;text-align:center}
 table{width:100%;border-collapse:collapse}th{color:var(--mut);font-size:14px;font-weight:500}td,th{text-align:right;padding:7px 0 7px 8px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left;padding-left:0}
@@ -80,11 +81,18 @@ table{width:100%;border-collapse:collapse}th{color:var(--mut);font-size:14px;fon
 <script>
 "use strict";
 const KEY="rallytijden2",DAY=1440;
-const fresh=()=>({num:"cijfer",gap:3,off:0,sound:true,late:10,early:60,start:null,n:1,items:[{id:1,type:"tc",name:"TC0",allow:0,len:null,act:null}]});
+const fresh=()=>({naam:"",datum:"",num:"cijfer",gap:3,off:0,sound:true,late:10,early:60,start:null,n:1,items:[{id:1,type:"tc",name:"TC0",allow:0,len:null,act:null}]});
 let S=fresh();
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.items))S=Object.assign(fresh(),j);
  else{const o=JSON.parse(localStorage.getItem("rallytijden1"));if(o)for(const k of ["gap","off","sound","late","early"])if(o[k]!=null)S[k]=o[k]} // enkel de instellingen van versie 1
 }catch(e){}
+/* archief: afgelopen rally's blijven bewaard op het toestel */
+const AKEY="rallytijden-archief";
+const archief=()=>{try{const a=JSON.parse(localStorage.getItem(AKEY));return Array.isArray(a)?a:[]}catch(e){return[]}};
+function archiveer(){if(S.items[0].act==null)return true;const {naam,datum,num,late,early,gap,start,items}=S;
+ try{localStorage.setItem(AKEY,JSON.stringify([{naam,datum,num,late,early,gap,start,items},...archief()]));return true}catch(e){return false}}
+const vandaag=()=>{const d=new Date(now());return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
+const datumNl=x=>x?x.split("-").reverse().map(Number).join("/"):"";
 const save=()=>{nummer(S.items);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),m=$("#m");
 const p2=n=>String(n).padStart(2,"0");
@@ -151,7 +159,7 @@ const hd=x=>Math.floor(x/60)+":"+p2(x%60);
 const toonRest=i=>{const t=restTxt(legTC(i));m.querySelectorAll(".rest").forEach(e=>{if(e.textContent!==t)e.textContent=t})};
 const code=x=>x.name,kmv=x=>x?String(x).replace(".",","):"";
 function startScherm(){if(tab!=="rit"||sig==="start")return;sig="start";
- m.innerHTML=`<div class="live"><div class="panel"><div class="nm">Nieuwe rally</div><div class="msg">Op welk uur moet je vertrekken aan TC0?</div><input type="time" id="s0" aria-label="Starttijd aan TC0" class="groot"></div><div class="side"><button class="main" data-a="zet0">Beginnen</button></div></div>`}
+ m.innerHTML=`<div class="live"><div class="panel"><div class="nm">Nieuwe rally</div><label class="rn">Naam van de rally (mag leeg)<input id="rn" value="${esc(S.naam)}" autocomplete="off"></label><label class="rn" style="margin-top:0">Datum<input type="date" id="rd" value="${S.datum||vandaag()}"></label><div class="msg">Op welk uur moet je vertrekken aan TC0?</div><input type="time" id="s0" aria-label="Starttijd aan TC0" class="groot"></div><div class="side"><button class="main" data-a="zet0">Beginnen</button></div></div>`}
 
 /* een stuk = van de TC waar je staat naar de volgende. F = het formulier dat open staat */
 const SOORT={tc:"Naar TC",kp:"Naar TC via KP",ro:"Regroup OUT",so:"Service OUT"};
@@ -259,7 +267,7 @@ function herstel(){const i=cur(),it=S.items[i],p=S.items[(i<0?S.items.length:i)-
  if(F&&F.mode==="nieuw")F=null}
 m.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=cur(),it=S.items[i],p=S.items[(i<0?S.items.length:i)-1];
  if(tab==="rit"){
-  if(a==="in"){if(!it.free&&msOf(plan(i))-6e4>now()&&!armed)armed=Date.now()+4000;else{armed=0;const q=msOf(plan(i))-now();it.act=q>0&&(q<=6e4||it.free)?plan(i):minOf(now());S.legOud=S.leg||0;S.leg=0}}
+  if(a==="in"){if(!it.free&&msOf(plan(i))-6e4>now()&&!armed)armed=Date.now()+4000;else{armed=0;const q=msOf(plan(i))-now();it.act=q>0&&(q<=6e4||it.free)?plan(i):minOf(now());S.legOud=S.leg||0;S.leg=0;if(i===0&&!S.datum)S.datum=vandaag()}}
   if(a==="fin"){it.act=plan(i);it.res=Math.max(0,now()-startMs(i));S.toon=it.id}
   if(a==="door")S.toon=0;
   if(a==="wacht"){if(now()-startMs(i)>0&&!confirm("De chrono loopt al. Start annuleren?"))return;wis(it)}
@@ -272,17 +280,19 @@ m.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return
   if(a==="wijzig"){const x=stukNa(i);F={mode:"wijzig",t:soortVan(S.items.indexOf(x)),u:String(Math.floor(x.allow/60)),min:String(x.allow%60),km:kmv(x.km),naam:doelVan(x)==="an"?x.eigen||x.name:"",kpn:x.kpn||"",vr:!!x.free,d:doelVan(x),d0:doelVan(x)};formulier();m.scrollTop=0;return}
   if(a==="weg"){if(!confirm("Dit stuk wissen?"))return;const e=S.items.indexOf(stukNa(i));S.items.splice(i,e-i+1);F=null;sig=""}
   if(a==="start0"){S.start=null;sig=""}
-  if(a==="zet0"){const q=$("#s0").value.split(":");if(q.length<2)return;S.start=+q[0]*60+ +q[1];save();sig="";tick();return}
+  if(a==="zet0"){S.naam=$("#rn").value.trim();S.datum=$("#rd").value||vandaag();const q=$("#s0").value.split(":");if(q.length<2)return;S.start=+q[0]*60+ +q[1];save();sig="";tick();return}
   if(a==="zet"){const q=$("#nt").value.split(":");if(q.length<2)return;it.fix=+q[0]*60+ +q[1]}
   if(a==="nu"){it.fix=minOf(volg());delete it.dist}
   if(a==="undo")herstel();
   if(a==="lm"||a==="lp")S.leg=(S.leg||0)+(a==="lm"?100:-100);
   if(F)sig="";save();tick();return}
  if(a==="terug"){const i=cur(),p=S.items[(i<0?S.items.length:i)-1];if(confirm(p.name+(p.type==="kp"?": finish ongedaan maken? De chrono loopt dan verder.":": inklokking ongedaan maken?"))){herstel();save();go("rit")}return}
- if(a==="wipe"&&confirm("Nieuwe rally beginnen? Alle tijden van deze rally worden gewist.")){const o=S;S=fresh();for(const k of ["off","sound","late","early","gap","num"])S[k]=o[k];F=null;save();go("rit");return}
+ if(a==="wipe"&&confirm("Nieuwe rally beginnen?"+(S.items[0].act!=null?" "+(S.naam||"Deze rally")+" wordt bewaard bij Vorige rally's.":""))){
+  if(!archiveer()&&!confirm("Bewaren is niet gelukt. Toch een nieuwe rally beginnen? De tijden gaan dan verloren."))return;const o=S;S=fresh();for(const k of ["off","sound","late","early","gap","num"])S[k]=o[k];F=null;save();go("rit");return}
  if(a==="off"){S.off+=+b.dataset.v;showOff()}
  if(a==="sync"){const t=now(),r=Math.round(t/60000)*60000;S.off+=r-t;showOff()}
  if(a==="off0"){S.off=0;showOff()}
+ if(a==="awis"){const L=archief(),k=+b.dataset.k;if(L[k]&&confirm((L[k].naam||"Deze rally")+" definitief wissen?")){L.splice(k,1);try{localStorage.setItem(AKEY,JSON.stringify(L))}catch(e){}const y=m.scrollTop;inst();m.scrollTop=y}return}
  if(a==="num"){S.num=b.dataset.n;save();inst();sig="";return}
  if(a==="snd"){S.sound=!S.sound;inst()}
  save()});
@@ -291,6 +301,8 @@ m.addEventListener("focusin",e=>{if(e.target.matches("input[type=number],input[i
 m.addEventListener("change",e=>{const x=e.target,f=x.dataset.f;if(!f)return;const i=+x.dataset.i,it=S.items[i],v=Math.max(0,parseInt(x.value)||0);
  if(f==="gap")S.gap=v;
  if(f==="late")S.late=v;if(f==="early")S.early=v;
+ if(f==="rdatum")S.datum=x.value;
+ if(f==="rnaam")S.naam=x.value.trim();
  if(f==="kpn")it.name=(it.name.split(" ")[0]+" "+x.value.trim()).trim();
  if(f==="kst"&&x.value){const q=x.value.split(":"),n=+q[0]*60+ +q[1],e=it.res-(mod(n-it.act+720,DAY)-720)*6e4;if(e>0){it.res=e;it.act=n;it.fix=n}else alert("De start moet voor de finish liggen.")}
  if(f==="kfin"){const c=cijf(x.value).padEnd(7,"0"),h=+c.slice(0,2),mi=+c.slice(2,4),se=+c.slice(4,6);
@@ -318,7 +330,7 @@ function kaart(){let u="",vorig=null;
   `<div class="vakken drie">${vak("Toegestaan",tb(hd(it.allow)))}${vak("Moet om",tb(weet||it.fix!=null?hm(plan(i)):""),"geel")}${vak("Ingeklokt",inkl(i))}</div></div>`});
  return `<h2>Tijdenkaart</h2>`+u}
 function tijden(){let a=0,b=0;S.items.forEach((it,i)=>{if(it.res!=null)a+=Math.floor(it.res/100)*100;b+=pen(i)});
- m.innerHTML=`<div class="set"><div class="tot">Totaal ${st(a+b*1000)}</div><div class="mut">Proeven ${st(a)}, straftijd ${dur(b)}</div></div>`+
+ m.innerHTML=`<div class="set"><label style="margin:0">Naam van de rally<input data-f="rnaam" value="${esc(S.naam)}" autocomplete="off"></label><label style="margin:6px 0 10px">Datum<input type="date" data-f="rdatum" value="${S.datum}"></label><div class="tot">Totaal ${st(a+b*1000)}</div><div class="mut">Proeven ${st(a)}, straftijd ${dur(b)}</div></div>`+
  (S.items.some(done)?"":'<p class="mut">Nog geen tijden. Ze verschijnen hier na het inklokken en na elke proef.</p>')+
  (()=>{let k=0,z=0;const q=S.items.map((it,i)=>{z+=pen(i);if(it.res==null)return"";k+=Math.floor(it.res/100)*100;return`<tr><td>${esc(it.name)}</td><td><b>${st(it.res)}</b></td><td>${st(k)}</td><td>${st(k+z*1000)}</td></tr>`}).join("");return q?`<div class="set"><table><tr><th>KP</th><th>Tijd</th><th>Som KP</th><th>Met straf</th></tr>${q}</table></div>`:""})()+
  kaart()+
@@ -332,7 +344,7 @@ function inst(){m.innerHTML=`<div class="set"><h2>Klok gelijkzetten</h2><p class
  <p class="row"><span>Verschil met telefoon: <b id="ofs"></b></span><button data-a="off0" style="flex:0 0 auto">Terug op 0</button></p></div>
  <div class="set"><h2>Nummering van de TC's</h2><div class="keuze" style="margin:0">${[["cijfer","TC1, TC2, TC3"],["letter","TC1, TC1A, TC2"]].map(x=>`<button data-a="num" data-n="${x[0]}" class="${S.num===x[0]?"tip":""}" aria-pressed="${S.num===x[0]}" style="min-height:60px;font-size:18px">${x[1]}</button>`).join("")}</div><p class="mut">${S.num==="letter"?"De TC aan een KP krijgt het nummer van die KP. De TC's erna krijgen een letter: TC4A, TC4B.":"De app telt gewoon door bij elke TC."}</p></div>
  <div class="set"><h2>Regels van de rally</h2><label>Minuten van TC tot start van de proef<input type="number" inputmode="numeric" data-f="gap" value="${S.gap}"></label><div class="row"><label>Straf per min te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Straf per min te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement. De minuten tot de start gelden voor proeven die je daarna toevoegt.</p></div>
- <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button class="danger" style="width:100%" data-a="wipe">Nieuwe rally</button><p class="mut">Rallytijden versie 2.14 (31 december 2026)</p>`;showOff()}
+ <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button style="width:100%;margin-bottom:12px" data-a="wipe">Nieuwe rally</button>${archief().length?`<div class="set"><h2>Vorige rally's</h2>${archief().map((x,k)=>`<div class="arch"><span><b>${esc(x.naam||"Zonder naam")}</b><br><small>${datumNl(x.datum)}, ${x.items.filter(y=>y.res!=null).length} KP's</small></span><button class="danger" data-a="awis" data-k="${k}">Wissen</button></div>`).join("")}</div>`:""}<p class="mut">Rallytijden versie 2.15 (31 december 2026)</p>`;showOff()}
 
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)});
 nummer(S.items);go("rit");tick();setInterval(tick,100);wake();
