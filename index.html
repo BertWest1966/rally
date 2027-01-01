@@ -173,7 +173,7 @@ const viaKP=t=>t==="kp",uitT=t=>t==="ro"||t==="so";
 const doelVan=x=>({kp:"tc",pk:"po",rk:"ri",sk:"si"})[x.s]||x.s||(x.rg?"ro":x.sv?"so":"tc"); // ook punten uit versie 2.0 tot 2.6
 const soortVan=i=>{const d=doelVan(S.items[i]);return uitT(d)||d==="dg"?d:S.items[i-1]&&S.items[i-1].type==="kp"?"kp":"tc"};
 let F=null;
-const leegF=mode=>({mode,t:"",d:"tc",u:"",min:"",km:"",naam:"",kpn:"",vr:false,dat:"",uur:""});
+const leegF=mode=>({mode,t:"",d:"tc",u:"",min:"",km:"",naam:"",kpn:"",dat:"",uur:""});
 const stukNa=i=>{const k=S.items.findIndex((x,n)=>n>=Math.max(i,0)&&x.type==="tc");return k<0?null:S.items[k]};
 /* namen en nummers volgen uit de volgorde. Elke plaats waar je inklokt is een TC.
    cijfer: TC1, TC2, TC3 ...   letter: TC4 hoort bij KP4, alles tussen KP4 en KP5 wordt TC4A, TC4B ... */
@@ -214,7 +214,7 @@ function formulier(){if(F.t==="dg"){dagFormulier();return}const i=cur(),pf=doelV
  m.innerHTML=`<div class="form">${F.t&&F.mode!=="wijzig"?"":`<h2>${w?"Stuk wijzigen":F.mode==="vooraf"?"Volgend stuk na "+esc(waar.name):"Volgend stuk"}</h2>`}
  ${w?`<div class="row gekozen"><b>${F.t==="kp"?"Na de KP":SOORT[F.t]}</b></div>`:F.t?`<div class="row gekozen"><b>${staart()?"Na "+esc(waar.name):F.t==="kp"?"Na de KP":SOORT[F.t]}</b>${F.t==="kp"?"":'<button data-a="soort" data-s="">Terug</button>'}</div>`:`${pf?`<div class="keuze"><button class="tip" data-a="soort" data-s="dg">Volgende dag</button>${F.mode==="nieuw"?'<button class="tip" data-a="einde">Einde rally</button>':""}</div>`:""}<div class="keuze">${["tc","ro","so"].map(k=>`<button data-a="soort" data-s="${k}" class="${k===tip?"tip":""} ${k==="tc"?"heel":""}">${SOORT[k]}</button>`).join("")}</div>`}
  ${F.t&&!rust?`<h3>Waar kom je aan?</h3><div class="doel">${Object.keys(DOEL).map(k=>`<button data-a="doel" data-d="${k}" class="${F.d===k?"tip":""}" aria-pressed="${F.d===k}">${k==="tc"?esc(naamVan("tc")):DOEL[k]}</button>`).join("")}</div>${F.d==="an"?`<div class="row" style="margin-bottom:12px"><label>Naam<input data-v="naam" value="${esc(F.naam)}" placeholder="bijvoorbeeld TC4A of Parc fermé"></label></div>`:""}`:""}
- ${F.t?`<div class="set"><div class="tkop"><h3>${rust?"Duur":"Toegestane tijd"}</h3>${rust?"":`<button data-a="vr" class="${F.vr?"tip":""}" aria-pressed="${F.vr}">Te vroeg mag: ${F.vr?"ja":"nee"}</button>`}</div><div class="row"><label>Uur<input type="number" inputmode="numeric" min="0" data-v="u" value="${esc(F.u)}" placeholder="0"></label><label>Minuten<input type="number" inputmode="numeric" min="0" data-v="min" value="${esc(F.min)}"></label>${rust?"":`<label>Km<input inputmode="decimal" placeholder="–" data-v="km" value="${esc(F.km)}"></label>`}</div>${!rust&&F.d==="kt"?`<div class="row"><label>Naam van de KP (mag leeg)<input data-v="kpn" value="${esc(F.kpn)}" placeholder="bijvoorbeeld Büllingen" autocomplete="off"></label></div>`:""}
+ ${F.t?`<div class="set"><div class="tkop"><h3>${rust?"Duur":"Toegestane tijd"}</h3></div><div class="row"><label>Uur<input type="number" inputmode="numeric" min="0" data-v="u" value="${esc(F.u)}" placeholder="0"></label><label>Minuten<input type="number" inputmode="numeric" min="0" data-v="min" value="${esc(F.min)}"></label>${rust?"":`<label>Km<input inputmode="decimal" placeholder="–" data-v="km" value="${esc(F.km)}"></label>`}</div>${!rust&&F.d==="kt"?`<div class="row"><label>Naam van de KP (mag leeg)<input data-v="kpn" value="${esc(F.kpn)}" placeholder="bijvoorbeeld Büllingen" autocomplete="off"></label></div>`:""}
  ${rust?"":`${viaKP(F.t)?'<p class="mut" style="margin:6px 0 0">De volledige afstand, met de KP erbij.</p>':""}`}
  <div id="vs" class="vs"></div></div><button class="main breed" data-a="ok">${w?"Bewaren":"Klaar"}</button>`:""}
  ${F.mode!=="nieuw"?`<div class="row" style="margin-top:10px"><button data-a="annul">Annuleren</button>${w&&!gestart(i)?'<button class="danger" data-a="weg">Stuk wissen</button>':""}</div>`:""}
@@ -229,12 +229,51 @@ function bewaar(){
  const a=minuten(),km=parseFloat(String(F.km).replace(",","."))||null,naam=F.naam.trim();
  if(!uitT(F.t)&&F.d==="an"&&!naam){alert("Vul een naam in.");return}
  if(!a){alert(uitT(F.t)?"Vul de duur in.":"Vul de toegestane tijd in.");return}
- if(F.mode==="wijzig"){const x=stukNa(cur());x.allow=a;x.km=km;if(!uitT(F.t)){x.s=F.d;x.eigen=naam;x.kpn=F.d==="kt"?F.kpn.trim():"";x.free=F.vr;const k=S.items.indexOf(x)+1;if(F.d0==="kt"&&F.d!=="kt"&&S.items[k]&&k===S.items.length-1&&S.items[k].act==null)S.items.pop();else if(F.d==="kt"&&S.items[k]&&S.items[k].type==="kp")S.items[k].name="KP "+x.kpn}}
+ if(F.mode==="wijzig"){const x=stukNa(cur());x.allow=a;x.km=km;if(!uitT(F.t)){x.s=F.d;x.eigen=naam;x.kpn=F.d==="kt"?F.kpn.trim():"";x.free=false;const k=S.items.indexOf(x)+1;if(F.d0==="kt"&&F.d!=="kt"&&S.items[k]&&k===S.items.length-1&&S.items[k].act==null)S.items.pop();else if(F.d==="kt"&&S.items[k]&&S.items[k].type==="kp")S.items[k].name="KP "+x.kpn}}
  else{const add=o=>S.items.push(Object.assign({id:++S.n,type:"tc",name:"",allow:0,len:null,km:null,act:null},o));
   if(viaKP(F.t)&&!staart())add({type:"kp",name:"KP "+(laatste().kpn||""),allow:S.gap});
-  add({eigen:naam,allow:a,km:uitT(F.t)?null:km,s:uitT(F.t)?F.t:F.d,free:!uitT(F.t)&&F.vr,kpn:!uitT(F.t)&&F.d==="kt"?F.kpn.trim():"",rg:F.t==="ro",sv:F.t==="so"})}
+  add({eigen:naam,allow:a,km:uitT(F.t)?null:km,s:uitT(F.t)?F.t:F.d,kpn:!uitT(F.t)&&F.d==="kt"?F.kpn.trim():"",rg:F.t==="ro",sv:F.t==="so"})}
  F=null;sig=""}
 m.addEventListener("input",e=>{const v=e.target.dataset.v;if(v&&F){F[v]=e.target.value;voorspel()}});
+/* pdf: zelf opgebouwd, zonder bibliotheek, zodat het ook zonder internet werkt */
+const HB=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+function winAnsi(x){const M={"–":150,"—":151,"‘":145,"’":146,"“":147,"”":148,"€":128,"…":133,"Œ":140,"œ":156,"Š":138,"š":154,"Ž":142,"ž":158};
+ return[...String(x).normalize("NFC")].map(c=>{const n=c.codePointAt(0);if(M[c])return String.fromCharCode(M[c]);if(n>=32&&n<127||n>=160&&n<256)return c;const b=c.normalize("NFD")[0];return b.charCodeAt(0)<127&&b!==c?b:"?"}).join("")}
+function breedte(x,g,vet){let w=0;for(const c of winAnsi(x)){const k=c.charCodeAt(0);let b=k<127?HB[k-32]:HB[(c.normalize("NFD").charCodeAt(0)||97)-32]||556;if(vet)b=c===":"?333:b===500||b===222?b+56:b;w+=b}return w*g/1000}
+function pdfBytes(){const B=595,H=842,L=40,R=B-40,bl=[];let c="",y=0;
+ const tekst=(x,t,g,o={})=>{let q=String(t);if(o.max)while(q.length>1&&breedte(q,g,o.vet)>o.max)q=q.slice(0,-2)+"…";
+   const px=o.re?x-breedte(q,g,o.vet):x;c+=`BT /F${o.vet?2:1} ${g} Tf ${o.kl||"0 0 0"} rg ${px.toFixed(2)} ${y.toFixed(2)} Td (${winAnsi(q).replace(/[\\()]/g,"\\$&")}) Tj ET\n`};
+ const vlak=(h,kl,dy=5)=>{c+=`${kl} rg ${L-6} ${(y-dy).toFixed(2)} ${R-L+12} ${h} re f\n`},lijn=()=>{c+=`0.8 0.8 0.8 RG 0.5 w ${L-6} ${(y-5).toFixed(2)} m ${R+6} ${(y-5).toFixed(2)} l S\n`};
+ const nieuw=()=>{if(c)bl.push(c);c="";y=H-52};
+ const naam=S.naam||"Rally",tot=(()=>{let k=0,z=0;S.items.forEach((x,i)=>{if(x.res!=null)k+=Math.floor(x.res/100)*100;z+=pen(i)});return{k,z}})(),dagen=dagNr(S.items.length-1);
+ const kop=(K)=>{vlak(18,"0.11 0.25 0.58");K.forEach(k=>tekst(k.x,k.t,9,{re:k.re,vet:true,kl:"1 1 1"}));y-=19};
+ const titel=t=>{y-=12;tekst(L-6,t,13,{vet:true});y-=22};
+ // rijen met kop; op een nieuw blad komt de kop terug
+ const tabel=(K,rijen)=>{kop(K);rijen.forEach((v,n)=>{if(y<60){nieuw();kop(K)}if(v.dag){tekst(L,v.dag,10,{vet:true});lijn();y-=18;return}if(n%2)vlak(18,"0.95 0.96 0.98");K.forEach((k,m)=>{if(v[m]!=="")tekst(k.x,v[m],10,{re:k.re,vet:k.vet,max:k.max,kl:k.rood&&v.fout?"0.75 0.08 0.05":"0 0 0"})});y-=18})};
+ nieuw();tekst(L-6,naam,22,{vet:true,max:R-L});y-=20;
+ tekst(L-6,datumNl(S.datum)+(dagen>1?" tot "+datumNl(dagDatum())+" ("+dagen+" dagen)":"")+(S.einde?", "+EIND[S.einde.s].toLowerCase():""),12,{kl:"0.35 0.35 0.35"});y-=30;
+ tekst(L-6,"Totaal "+st(tot.k+tot.z*1000),16,{vet:true});tekst(R+6,"Proeven "+st(tot.k)+"   Straftijd "+dur(tot.z),11,{re:true});y-=14;
+ const kps=[];let k=0,z=0;S.items.forEach((x,i)=>{z+=pen(i);if(x.res==null)return;k+=Math.floor(x.res/100)*100;kps.push([x.name,hm(x.act)+":00",finUur(x),st(x.res),st(k),st(k+z*1000)])});
+ if(kps.length){titel("Klassementsproeven");tabel([{t:"KP",x:L,max:175},{t:"Start",x:272,re:1},{t:"Finish",x:345,re:1},{t:"Tijd",x:410,re:1,vet:1},{t:"Som KP's",x:480,re:1},{t:"Met straf",x:R,re:1}],kps)}
+ const tcs=[];S.items.forEach((x,i)=>{if(x.type!=="tc"||x.act==null)return;const d=diff(i),q=pen(i);if(x.s==="dg")tcs.push({dag:"Dag "+dagNr(i)+", "+datumNl(x.datum)});
+  const v=[x.name,i===0||x.s==="dg"?"":hd(x.allow),x.km?String(x.km.toFixed(2)).replace(".",","):"",hm(plan(i)),hm(x.act),d?Math.abs(d)+" min "+(d>0?"te laat":"te vroeg"):"op tijd",q?"+"+dur(q):""];v.fout=q>0;tcs.push(v)});
+ if(y<120)nieuw();titel("Tijdcontroles");tabel([{t:"TC",x:L,max:165},{t:"Toegestaan",x:262,re:1},{t:"Km",x:305,re:1},{t:"Moest om",x:362,re:1},{t:"Ingeklokt",x:418,re:1,vet:1},{t:"Verschil",x:R-45,re:1,rood:1},{t:"Straf",x:R,re:1,rood:1}],tcs);
+ bl.push(c);
+ const O=["<</Type/Catalog/Pages 2 0 R>>","","<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>","<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>"],kids=[];
+ bl.forEach((b,n)=>{c="";y=28;tekst(L-6,naam+", "+datumNl(S.datum),8,{kl:"0.45 0.45 0.45",max:380});tekst(R+6,"Blad "+(n+1)+" van "+bl.length,8,{re:true,kl:"0.45 0.45 0.45"});b+=c;
+  O.push(`<</Length ${b.length}>>\nstream\n${b}endstream`);O.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${B} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${O.length} 0 R>>`);kids.push(O.length+" 0 R")});
+ O[1]=`<</Type/Pages/Count ${kids.length}/Kids[${kids.join(" ")}]>>`;
+ O.push(`<</Title<FEFF${[...Array(naam.length)].map((_,i)=>naam.charCodeAt(i).toString(16).padStart(4,"0")).join("")}>/Producer(Rallytijden)>>`);
+ let d="%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";const pos=O.map((o,n)=>{const p=d.length;d+=`${n+1} 0 obj\n${o}\nendobj\n`;return p}),x=d.length;
+ d+=`xref\n0 ${O.length+1}\n0000000000 65535 f \n`+pos.map(p=>String(p).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size ${O.length+1}/Root 1 0 R/Info ${O.length} 0 R>>\nstartxref\n${x}\n%%EOF\n`;
+ return Uint8Array.from(d,q=>q.charCodeAt(0)&255)}
+function maakPdf(rally){const o=S;let data,naam;
+ try{if(rally)S=Object.assign(fresh(),rally);data=pdfBytes();naam=((S.naam||"Rally").replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim()||"Rally")+" "+(S.datum||"")}
+ catch(e){alert("De pdf maken is niet gelukt: "+e.message);return}finally{S=o}
+ const f=new File([data],naam.trim()+".pdf",{type:"application/pdf"});
+ const laad=()=>{const u=URL.createObjectURL(f),l=document.createElement("a");l.href=u;l.download=f.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
+ if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=="AbortError")laad()});else laad()}
+
 /* einde van de rally: uitgereden of opgave, kan altijd heropend worden */
 let eindKeuze=false;
 const EIND={uit:"Uitgereden",op:"Opgave"};
@@ -243,7 +282,7 @@ function eindScherm(){const s="einde"+(S.einde?S.einde.s:"?");if(sig===s)return;
  let a=0,b=0;S.items.forEach((x,i)=>{if(x.res!=null)a+=Math.floor(x.res/100)*100;b+=pen(i)});const dagen=dagNr(S.items.length-1);
  m.innerHTML=`<div class="form"><div class="panel go" style="min-height:0;padding:18px 14px"><div class="nm">${esc(S.naam||"Rally")}</div><div>${datumNl(S.datum)}${dagen>1?" tot "+datumNl(dagDatum())+", "+dagen+" dagen":""}</div><div class="nm" style="margin-top:10px">${EIND[S.einde.s]}</div><div class="big ${st(a+b*1000).length>6?"xl":""}">${st(a+b*1000)}</div><div>Proeven ${st(a)}, straftijd ${dur(b)}</div></div>
  ${S.items.some(x=>x.res!=null)?`<div class="set" style="margin-top:12px"><table><tr><th>KP</th><th>Tijd</th></tr>${S.items.map(x=>x.res!=null?`<tr><td>${esc(x.name)}</td><td><b>${st(x.res)}</b></td></tr>`:"").join("")}</table></div>`:""}
- <p class="mut">De tijden verbeteren met je controlekaart kan nog altijd bij Tijden.</p><div class="row"><button data-a="heropen">Rally heropenen</button><button data-a="wipe">Nieuwe rally</button></div></div>`}
+ <button class="main breed" style="margin-top:12px" data-a="pdf">Pdf maken</button><p class="mut">Verbeter eerst je tijden met je controlekaart bij Tijden. De pdf neemt die over.</p><div class="row"><button data-a="heropen">Rally heropenen</button><button data-a="wipe">Nieuwe rally</button></div></div>`}
 function eindActie(a){if(a==="einde")eindKeuze=true;else{eindKeuze=false;if(a==="uit"||a==="op"){S.einde={s:a,t:now()};S.toon=0;F=null}else if(a==="heropen")delete S.einde}
  vroeg=null;save();go("rit")}
 function tick(){
@@ -302,6 +341,7 @@ function herstel(){const i=cur(),it=S.items[i],p=S.items[(i<0?S.items.length:i)-
  if(p.type==="tc"){if(it)wis(it);S.leg=(S.legOud||0)+(S.leg||0);S.legOud=0}
  if(F&&F.mode==="nieuw")F=null}
 m.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=cur(),it=S.items[i],p=S.items[(i<0?S.items.length:i)-1];
+ if(a==="pdf"){maakPdf(b.dataset.k!=null?archief()[+b.dataset.k]:null);return}
  if(["einde","uit","op","eterug","heropen"].includes(a)){eindActie(a);return}
  if(tab==="rit"&&a!=="wipe"){
   if(a==="in"){if(later(i)&&tijdMs(i)-now()>432e5){alert("Dit vertrek is pas op "+datumNl(datumVan(i))+".");return}if(tijdMs(i)-6e4>now())vroeg=minOf(now());else klokIn(i,now()<msOf(plan(i))?plan(i):minOf(now()))}
@@ -313,12 +353,11 @@ m.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return
   if(a==="door")S.toon=0;
   if(a==="wacht"){if(now()-startMs(i)>0&&!confirm("De chrono loopt al. Start annuleren?"))return;wis(it)}
   if(a==="soort"){F.t=b.dataset.s;formulier();const x=m.querySelector('[data-v=min]');if(x&&!F.min)x.focus();return}
-  if(a==="vr"){F.vr=!F.vr;formulier();return}
   if(a==="doel"){F.d=b.dataset.d;if(F.d==="an"&&F.mode!=="wijzig")F.naam="";formulier();if(F.d==="an"){const x=m.querySelector("[data-v=naam]");x.focus()}return}
   if(a==="ok"){bewaar();save();tick();m.scrollTop=0;return}
   if(a==="annul"){F=null;sig="";tick();return}
   if(a==="vooraf"){F=nieuwF("vooraf");formulier();m.scrollTop=0;return}
-  if(a==="wijzig"){const x=stukNa(i);F={mode:"wijzig",dat:x.datum||"",uur:x.s==="dg"?hm(x.fix):"",t:soortVan(S.items.indexOf(x)),u:String(Math.floor(x.allow/60)),min:String(x.allow%60),km:kmv(x.km),naam:doelVan(x)==="an"?x.eigen||x.name:"",kpn:x.kpn||"",vr:!!x.free,d:doelVan(x),d0:doelVan(x)};formulier();m.scrollTop=0;return}
+  if(a==="wijzig"){const x=stukNa(i);F={mode:"wijzig",dat:x.datum||"",uur:x.s==="dg"?hm(x.fix):"",t:soortVan(S.items.indexOf(x)),u:String(Math.floor(x.allow/60)),min:String(x.allow%60),km:kmv(x.km),naam:doelVan(x)==="an"?x.eigen||x.name:"",kpn:x.kpn||"",d:doelVan(x),d0:doelVan(x)};formulier();m.scrollTop=0;return}
   if(a==="weg"){if(!confirm("Dit stuk wissen?"))return;const e=S.items.indexOf(stukNa(i));S.items.splice(i,e-i+1);F=null;sig=""}
   if(a==="start0"){S.start=null;sig=""}
   if(a==="zet0"){S.naam=$("#rn").value.trim();S.datum=$("#rd").value||vandaag();const q=$("#s0").value.split(":");if(q.length<2)return;S.start=+q[0]*60+ +q[1];save();sig="";tick();return}
@@ -376,7 +415,7 @@ function tijden(){let a=0,b=0;S.items.forEach((it,i)=>{if(it.res!=null)a+=Math.f
  (S.items.some(done)?"":'<p class="mut">Nog geen tijden. Ze verschijnen hier na het inklokken en na elke proef.</p>')+
  (()=>{let k=0,z=0;const q=S.items.map((it,i)=>{z+=pen(i);if(it.res==null)return"";k+=Math.floor(it.res/100)*100;return`<tr><td>${esc(it.name)}</td><td><b>${st(it.res)}</b></td><td>${st(k)}</td><td>${st(k+z*1000)}</td></tr>`}).join("");return q?`<div class="set"><table><tr><th>KP</th><th>Tijd</th><th>Som KP</th><th>Met straf</th></tr>${q}</table></div>`:""})()+
  kaart()+
- (S.items[0].act!=null?`${S.einde?"":'<button data-a="einde" style="width:100%;margin-bottom:10px">Einde rally of opgave</button>'}<button data-a="terug" style="width:100%">Laatste stap ongedaan maken (${esc(S.items[(cur()<0?S.items.length:cur())-1].name)})</button>`:"")+
+ (S.items[0].act!=null?`${S.einde?"":'<button data-a="einde" style="width:100%;margin-bottom:10px">Einde rally of opgave</button>'}<button data-a="pdf" style="width:100%;margin-bottom:10px">Pdf maken</button><button data-a="terug" style="width:100%">Laatste stap ongedaan maken (${esc(S.items[(cur()<0?S.items.length:cur())-1].name)})</button>`:"")+
  `<p class="mut">Staat er op je papieren kaart iets anders, tik dan op een vakje en neem het over. Dubbele punten hoef je niet te typen: 0910002 wordt 09:10:00,2. Alles erna rekent mee.</p>`}
 
 function showOff(){const n=$("#ofs");if(n)n.textContent=(S.off>=0?"+":"−")+(Math.abs(S.off)/1000).toFixed(1).replace(".",",")+" s"}
@@ -386,7 +425,7 @@ function inst(){m.innerHTML=`<div class="set"><h2>Klok gelijkzetten</h2><p class
  <p class="row"><span>Verschil met telefoon: <b id="ofs"></b></span><button data-a="off0" style="flex:0 0 auto">Terug op 0</button></p></div>
  <div class="set"><h2>Nummering van de TC's</h2><div class="keuze" style="margin:0">${[["cijfer","TC1, TC2, TC3"],["letter","TC1, TC1A, TC2"]].map(x=>`<button data-a="num" data-n="${x[0]}" class="${S.num===x[0]?"tip":""}" aria-pressed="${S.num===x[0]}" style="min-height:60px;font-size:18px">${x[1]}</button>`).join("")}</div><p class="mut">${S.num==="letter"?"De TC aan een KP krijgt het nummer van die KP. De TC's erna krijgen een letter: TC4A, TC4B.":"De app telt gewoon door bij elke TC."}</p></div>
  <div class="set"><h2>Regels van de rally</h2><label>Minuten van TC tot start van de proef<input type="number" inputmode="numeric" data-f="gap" value="${S.gap}"></label><div class="row"><label>Straf per min te laat (sec)<input type="number" inputmode="numeric" data-f="late" value="${S.late}"></label><label>Straf per min te vroeg (sec)<input type="number" inputmode="numeric" data-f="early" value="${S.early}"></label></div><p class="mut">Controleer dit in het reglement. De minuten tot de start gelden voor proeven die je daarna toevoegt.</p></div>
- <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button style="width:100%;margin-bottom:12px" data-a="wipe">Nieuwe rally</button>${archief().length?`<div class="set"><h2>Vorige rally's</h2>${archief().map((x,k)=>`<div class="arch"><span><b>${esc(x.naam||"Zonder naam")}</b><br><small>${datumNl(x.datum)}, ${x.items.filter(y=>y.res!=null).length} KP's${x.einde?", "+EIND[x.einde.s].toLowerCase():""}</small></span><button class="danger" data-a="awis" data-k="${k}">Wissen</button></div>`).join("")}</div>`:""}<p class="mut">Rallytijden versie 2.17 (1 januari 2027)</p>`;showOff()}
+ <div class="set"><div class="row"><span>Geluidssignalen</span><button data-a="snd">${S.sound?"Aan":"Uit"}</button></div></div><button style="width:100%;margin-bottom:12px" data-a="wipe">Nieuwe rally</button>${archief().length?`<div class="set"><h2>Vorige rally's</h2>${archief().map((x,k)=>`<div class="arch"><span><b>${esc(x.naam||"Zonder naam")}</b><br><small>${datumNl(x.datum)}, ${x.items.filter(y=>y.res!=null).length} KP's${x.einde?", "+EIND[x.einde.s].toLowerCase():""}</small></span><div class="tools"><button data-a="pdf" data-k="${k}" style="padding:0 14px">Pdf</button><button class="danger" data-a="awis" data-k="${k}" style="padding:0 12px">Wissen</button></div></div>`).join("")}</div>`:""}<p class="mut">Rallytijden versie 2.18 (1 januari 2027)</p>`;showOff()}
 
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)});
 nummer(S.items);go("rit");tick();setInterval(tick,100);wake();
